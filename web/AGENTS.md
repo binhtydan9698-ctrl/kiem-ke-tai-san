@@ -126,11 +126,15 @@
 - Nút dạng đường link dùng `a.btn` (màu chữ của trang). Thử giao diện: `npm run thu-giao-dien`.
 - Quét mã (`scanShow`): tem của app → `KIEMKE_QR.parse` → tra đúng `BY_KEY`; mã khớp nguyên văn → mở `#ts-…`; camera không
   bao giờ đoán gần đúng; mã vạch (không phải QR) phải đọc giống nhau 2 lần mới nhận.
-- "Đủ tất cả" nhanh trên thẻ (người dùng chốt 27/11/2026): danh sách `duNhanhDs(list)` (chưa kiểm, có phòng, không hồ sơ, không sheet lẻ),
-  nút `duNhanhNut(k, n, tên)` với `k` = `dv:<mã>` (thẻ đơn vị `unitCard`) hoặc `p:<slug>[|<đơn vị đang lọc>]` (thẻ phòng: `roomTile` bọc
-  `<div class="room-o">` gồm thẻ `a.room` (`roomTile0`) + nút ở đáy, ngoài đường link; thẻ có nút thì không nghiêng). `data-act="dunhanh"` →
-  `duNhanhMo(k)` mở `<dialog id="duDlg">` (số món, giữ nguyên / bỏ qua, danh sách, ô `#duNguoi`) → `duNhanhGhi()` (snap, `touch`, `LOGCTX`
-  bulk nhãn "Đủ nhanh" + người báo đủ, `save()`, Hoàn tác); đóng hộp đưa con trỏ về nút hoặc thẻ (`duNhanhVe`). Chỉ khi `duNhanhDuoc()`.
+- "Đủ tất cả" nhanh (người dùng chốt 27/11/2026): danh sách `duNhanhDs(list)` (chưa kiểm, có phòng, không hồ sơ, không sheet lẻ), món còn
+  dấu đủ nhanh `duBoDs(list)` (`S.rows[].dn` = lần đánh dấu, `dnc` / `dnp` = tình trạng / phòng do đánh dấu nhanh điền; `touch()` bỏ cả 3 khi
+  sửa tay). Nơi (khoá `k`, `duNhanhNoi(k)` → `{ten, list, ds, bo}`): `dv:<mã>` thẻ đơn vị (`unitCard`), `p:<slug>[|<đơn vị đang lọc>]` thẻ
+  phòng (`roomTile` bọc `<div class="room-o">` gồm `a.room` (`roomTile0`) + `.room-du` ở đáy, ngoài đường link; thẻ có nút thì không nghiêng),
+  `tr:` cả trang phòng / sheet (theo `filtered()`), `g:<unit|room>:<khoá nhóm>` một nhóm (`listGroups`: chỗ `.du-dau` ở đầu nhóm cho máy
+  tính, `.du-cuoi` sau `.list` cho điện thoại — CSS ẩn chỗ còn lại). Nút `duNutHTML(k, kiểu)`: "Đủ …"
+  `data-act="dunhanh"` → `duNhanhMo(k)` (`<dialog id="duDlg">`, ô `#duNguoi`) → `duNhanhGhi()`; "↺ Bỏ đủ nhanh" `data-act="dubo"` → `duBo(k)`.
+  Trong trang nút nằm trong chỗ `duChoHTML(k, kiểu)` (`.du-c[data-dug]`), `refreshRow()` → `duNhanhCapNhat()` vẽ lại số. Cả hai ghi `LOGCTX`
+  bulk nhãn "Đủ nhanh"; đóng hộp / bỏ xong đưa con trỏ về nút (`duNhanhVe`). Chỉ khi `duNhanhDuoc()`.
 - Biểu đồ tiến độ (`bieu-do.js`, người dùng chốt 21/11/2026; Chart.js qua jsDelivr): `chartsHTML()` (khung `<details id="charts">` +
   `#bdTrong`), `drawCharts()` vẽ cả phần trong theo `CHV = {do, toa, tang, dv, xep, anXong}` (giữ khi trang vẽ lại), `killCharts()`. Thước đo
   `DO` (dòng / cái / giá) → `dem(list)`; lọc `khop(a, f, bỏ)` (`chKhop` dùng lại ở trang Kết quả), nhóm `nhomToa` (tòa hoặc từng tầng của tòa

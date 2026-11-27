@@ -1025,7 +1025,14 @@ a.btn{text-decoration:none}
 .room-o{position:relative;display:grid;min-width:0}
 .room-o>.room{padding-bottom:58px}
 .room-o>.room,.room-o>.room:hover,.room-o>.room:focus-visible{transform:none}
-.room-o>.room-du{position:absolute;left:12px;right:12px;bottom:11px;z-index:2;justify-content:center;min-height:36px}
+.room-o>.room-du{position:absolute;left:12px;right:12px;bottom:11px;z-index:2;display:flex;gap:6px}
+.room-o>.room-du .btn{flex:1;justify-content:center;min-height:36px;padding-inline:8px}
+/* nút "Đủ cả nhóm" / "Bỏ đủ nhanh" ở đầu nhóm và thanh công cụ trang phòng / sheet */
+.grp .du-c,.du-tr{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.grp .du-c:empty+.glink,.grp .du-c+.glink{margin-left:0}
+.grp .du-c:empty{margin-left:auto}
+/* nút nhóm: máy tính ở đầu nhóm; điện thoại ở cuối nhóm (người dùng chọn 27/11/2026: giữ tài sản đầu tiên hiện ngay màn hình đầu) */
+.du-c.du-cuoi{display:none}
 /* hộp xác nhận "Đủ tất cả" */
 dialog.du-dlg{width:min(520px,calc(100vw - 24px))}
 .du-f{padding:18px 20px 20px;display:grid;gap:10px}
@@ -1039,7 +1046,7 @@ dialog.du-dlg{width:min(520px,calc(100vw - 24px))}
 .du-l{font-size:13px;font-weight:600;color:var(--muted)} .du-l span{font-weight:400}
 .du-goi{font-size:13px;color:var(--muted)}
 .du-nut{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-@media (max-width:860px){ .du-nut .btn,.du-f .in{min-height:44px} .room-o>.room-du{min-height:44px} .room-o>.room{padding-bottom:64px} }
+@media (max-width:860px){ .du-nut .btn,.du-f .in{min-height:44px} .room-o>.room-du .btn{min-height:44px} .room-o>.room{padding-bottom:64px} .grp{flex-wrap:wrap} .grp .du-c.du-dau{display:none} .du-c.du-cuoi:not(:empty){display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px} .du-c.du-cuoi .btn{flex:1 1 auto;min-height:44px;justify-content:center} }
 .room .rn{display:flex;flex-direction:column;min-width:0;gap:2px}
 .room .rnum{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1;letter-spacing:-.03em;color:var(--fg);font-variant-numeric:tabular-nums}
 .room .rrest{font-size:13px;font-weight:600;color:var(--tone-ink);letter-spacing:.02em;overflow-wrap:anywhere}
@@ -2106,22 +2113,45 @@ function demoBanner(){
 /* thẻ phòng kiểu Bento: số phòng to (font Unbounded), mỗi tòa một màu, vòng % tiến độ, hiệu ứng khi rê chuột */
 const BLD_TONE={'Alpha':'a','Beta':'b','Gamma':'g','Delta / Epsilon':'d','KTX':'k','Khu khác':'x'};
 function roomParts(name){ const m=String(name||'').match(/^([A-Za-z]{0,3}\d{1,4}[A-Za-z]?)\s+(.+)$/); return m?{num:m[1],rest:m[2]}:{num:'',rest:String(name||'')}; }
-/* "Đủ tất cả" nhanh ngay trên thẻ đơn vị (Kiểm theo phòng ban) và thẻ phòng (Kiểm theo số phòng) — người dùng chốt 27/11/2026: khi có
-   người hỗ trợ báo đã đủ thì đánh dấu một lần. Chỉ tài sản CHƯA KIỂM (giữ nguyên tài sản đã ghi thiếu / không thấy), bỏ qua tài sản chưa
-   có vị trí và 3 sheet lẻ (phải kiểm từng cái rồi ghi phòng), bỏ qua công trình, dịch vụ (xác nhận hồ sơ). Hộp xác nhận có ô "Người báo
-   đủ" (ghi vào lịch sử, không vào file kế toán); có Hoàn tác. */
+/* "Đủ tất cả" nhanh (người dùng chốt 27/11/2026: khi có người hỗ trợ báo đã đủ thì đánh dấu một lần). Chỉ tài sản CHƯA KIỂM (giữ nguyên
+   món đã ghi đủ / thiếu / không thấy), bỏ qua tài sản chưa có vị trí và 3 sheet lẻ (kiểm từng cái rồi ghi phòng), bỏ qua công trình, dịch vụ
+   (xác nhận hồ sơ). Hộp xác nhận có ô "Người báo đủ" (ghi vào lịch sử, không vào file kế toán).
+   Nơi dùng (khoá k): "dv:<mã>" thẻ đơn vị · "p:<slug>[|<đơn vị đang lọc>]" thẻ phòng · "tr:" cả trang sheet / phòng đang mở (theo bộ lọc, ô
+   tìm) · "g:<unit|room>:<khoá nhóm>" một nhóm trong trang (người dùng chọn 27/11/2026: nút ở đầu mỗi nhóm + nút chung).
+   "Bỏ đủ nhanh" (người dùng chọn: luôn sẵn như nút Đủ ↔ Kiểm lại, thay cho Hoàn tác chỉ hiện vài giây): món đánh dấu nhanh mang dấu
+   r.dn (+ r.dnc / r.dnp: tình trạng / phòng do đánh dấu nhanh điền); ai sửa tay món đó thì touch() bỏ dấu — "Bỏ đủ nhanh" chỉ trả về chưa
+   kiểm đúng các món còn dấu, không đụng món kiểm từng cái. */
 function duNhanhDs(list){ return list.filter(a=>res(a)==='chua'&&!a.hoso&&roomOf(a)&&!UNIT[a.unit].review); }
+function duBoDs(list){ return list.filter(a=>{ const r=S.rows[a.stt]; return r&&r.dn&&res(a)==='du'; }); }
 const duNhanhDuoc=()=>!READONLY&&READY;
 let DU_NGUOI='';   // người báo đủ lần trước (gợi ý sẵn trong phiên)
-function duNhanhNut(k,n,ten,cls){ return `<button type="button" class="btn sm ok ${cls||''}" data-act="dunhanh" data-k="${esc(k)}" aria-label="Đánh dấu đủ ${n} tài sản chưa kiểm của ${esc(ten)}">${ic('CheckCheck')||ic('Check')}${cls==='room-du'?'Đủ tất cả':'Đủ tất cả còn lại'} (${nf.format(n)})</button>`; }   // thẻ phòng hẹp: chữ ngắn
-// k: "dv:<mã đơn vị>" hoặc "p:<slug phòng>[|<mã đơn vị đang lọc>]" → {ten, list (mọi tài sản của nơi đó), ds (sẽ đánh dấu)}
+// → {ten, list (mọi tài sản của nơi đó), ds (sẽ đánh dấu đủ), bo (đang mang dấu đủ nhanh)}
 function duNhanhNoi(k){
-  if(k.startsWith('dv:')){ const u=UNIT[k.slice(3)]; if(!u) return null; const list=BY_UNIT[u.id]; return {ten:u.ten,list,ds:u.review?[]:duNhanhDs(list)}; }
-  const [slug,uid]=k.slice(2).split('|'), ten=ROOMNAME[slug]; if(!ten||slug===NOROOM) return null;
-  const list=roomAssets(slug).filter(a=>!uid||a.unit===uid);
-  return {ten:'Phòng '+ten+(uid&&UNIT[uid]?' · chỉ tài sản của '+UNIT[uid].sheet:''),list,ds:duNhanhDs(list)};
+  let ten, list, le=false;
+  if(k.startsWith('dv:')){ const u=UNIT[k.slice(3)]; if(!u) return null; ten=u.ten; list=BY_UNIT[u.id]; le=u.review; }
+  else if(k.startsWith('p:')){ const [slug,uid]=k.slice(2).split('|'); if(!ROOMNAME[slug]||slug===NOROOM) return null;
+    ten='Phòng '+ROOMNAME[slug]+(uid&&UNIT[uid]?' · chỉ tài sản của '+UNIT[uid].sheet:''); list=roomAssets(slug).filter(a=>!uid||a.unit===uid); }
+  else if(k==='tr:'||k.startsWith('g:')){
+    if(V.type!=='room'&&V.type!=='unit') return null;
+    const trang=V.type==='room'?'Phòng '+(ROOMNAME[V.id]||''):(UNIT[V.id]||{}).ten||''; list=filtered(currentList()||[]);
+    if(k==='tr:') ten=trang+(ui.q.trim()||ui.filter!=='all'||ui.unit?' (theo bộ lọc đang chọn)':'');
+    else { const i=k.indexOf(':',2), by=k.slice(2,i), g=k.slice(i+1); list=list.filter(a=>by==='unit'?a.unit===g:roomOf(a)===g);
+      ten=trang+' · '+(by==='unit'?(UNIT[g]||{}).ten||g:(g||'Chưa có vị trí')); }
+  } else return null;
+  return {ten,list,ds:le?[]:duNhanhDs(list),bo:duBoDs(list)};
 }
-function duNhanhMo(k,nut){
+// nút của một nơi: "Đủ …" (còn món chưa kiểm) và / hoặc "↺ Bỏ đủ nhanh" (còn món đánh dấu nhanh). kieu: the · phong · nhom · trang
+function duNutHTML(k,kieu){
+  if(!duNhanhDuoc()) return ''; const noi=duNhanhNoi(k); if(!noi) return ''; const n=noi.ds.length, m=noi.bo.length, gon=kieu==='phong'&&n&&m;
+  const tenG=kieu==='cuoi'?(()=>{ const i=k.indexOf(':',2), by=k.slice(2,i), g=k.slice(i+1); return by==='unit'?(UNIT[g]||{}).sheet||g:(g||'Chưa có vị trí'); })():'';
+  const nhan=kieu==='nhom'?'Đủ cả nhóm':kieu==='cuoi'?'Đủ cả nhóm '+esc(tenG):kieu==='phong'?(gon?'Đủ':'Đủ tất cả'):'Đủ tất cả còn lại';
+  return (n?`<button type="button" class="btn sm ok" data-act="dunhanh" data-k="${esc(k)}" aria-label="Đánh dấu đủ ${n} tài sản chưa kiểm: ${esc(noi.ten)}">${ic('CheckCheck')||ic('Check')}${nhan} (${nf.format(n)})</button>`:'')
+    +(m?`<button type="button" class="btn sm du-bo" data-act="dubo" data-k="${esc(k)}" aria-label="Bỏ đủ nhanh: trả ${m} tài sản đã đánh dấu nhanh về chưa kiểm: ${esc(noi.ten)}">${ic('RotateCcw')}${gon?'Bỏ':'Bỏ đủ nhanh'} (${nf.format(m)})</button>`:'');
+}
+// chỗ đặt nút trong trang (đầu nhóm, thanh công cụ): vẽ lại khi số đổi (refreshRow)
+const duChoHTML=(k,kieu,cls)=>`<div class="du-c ${cls||''}" data-dug="${esc(k)}" data-kieu="${kieu}">${duNutHTML(k,kieu)}</div>`;
+function duNhanhCapNhat(){ app.querySelectorAll('.du-c[data-dug]').forEach(el=>{ const h=duNutHTML(el.dataset.dug,el.dataset.kieu); if(el.innerHTML!==h) el.innerHTML=h; }); }
+function duNhanhMo(k){
   const noi=duNhanhNoi(k); if(!noi||!noi.ds.length){ toast('Không còn tài sản chưa kiểm nào để đánh dấu nhanh'); return; }
   const {ten,list,ds}=noi, nPh=new Set(ds.map(roomOf)).size;
   const daCo=list.filter(a=>res(a)!=='chua').length, chuaVt=list.filter(a=>res(a)==='chua'&&!a.hoso&&(!roomOf(a)||UNIT[a.unit].review)).length, hs=list.filter(a=>res(a)==='chua'&&a.hoso).length;
@@ -2129,28 +2159,42 @@ function duNhanhMo(k,nut){
   d.innerHTML=`<div class="du-f">
     <h2 id="duTieuDe">${ic('CheckCheck')||ic('Check')}Đánh dấu ĐỦ tất cả</h2>
     <p class="du-noi">${esc(ten)}</p>
-    <p>Đánh dấu <b>ĐỦ ${nf.format(ds.length)} tài sản chưa kiểm</b>${k.startsWith('dv:')?` ở ${nPh} phòng`:''} — số đếm bằng số sổ sách.</p>
+    <p>Đánh dấu <b>ĐỦ ${nf.format(ds.length)} tài sản chưa kiểm</b>${nPh>1?` ở ${nPh} phòng`:''} — số đếm bằng số sổ sách.</p>
     <ul class="du-ghi">${daCo?`<li>Giữ nguyên ${nf.format(daCo)} tài sản đã có kết quả (đủ, thiếu, không thấy…)</li>`:''}${chuaVt?`<li>Bỏ qua ${nf.format(chuaVt)} tài sản chưa có vị trí — kiểm từng cái rồi ghi phòng</li>`:''}${hs?`<li>Bỏ qua ${nf.format(hs)} công trình, dịch vụ — cần “Xác nhận hồ sơ”</li>`:''}</ul>
     <details class="du-ds"><summary>Xem danh sách ${nf.format(ds.length)} tài sản</summary><ol>${ds.slice(0,300).map(a=>`<li><span class="mono">${esc(a.ma||'STT '+a.stt)}</span> ${esc(a.short)}${a.sl>1?` <small>× ${nf.format(a.sl)}</small>`:''} <small>· ${esc(roomOf(a))}</small></li>`).join('')}${ds.length>300?`<li>… và ${nf.format(ds.length-300)} tài sản khác</li>`:''}</ol></details>
     <label class="du-l" for="duNguoi">Người báo đủ <span>(không bắt buộc)</span></label>
     <input class="in" id="duNguoi" maxlength="80" autocomplete="off" placeholder="vd. Trưởng khoa Nguyễn Văn A" value="${esc(DU_NGUOI)}">
-    <p class="du-goi">Ghi vào lịch sử để biết ai xác nhận; không đưa vào file cho kế toán. Đánh dấu nhầm thì bấm Hoàn tác.</p>
+    <p class="du-goi">Ghi vào lịch sử để biết ai xác nhận; không đưa vào file cho kế toán. Đánh dấu nhầm thì bấm “Bỏ đủ nhanh” lúc nào cũng được.</p>
     <div class="du-nut"><button type="button" class="btn pri" data-du="ok">${ic('Check')}Đánh dấu đủ ${nf.format(ds.length)} món</button><button type="button" class="btn" data-du="huy">Huỷ</button></div></div>`;
   d.onclick=e=>{ const b=e.target.closest('[data-du]'); if(e.target===d||(b&&b.dataset.du==='huy')){ d.close(); return; } if(b&&b.dataset.du==='ok') duNhanhGhi(k,d); };
   d.onkeydown=e=>{ if(e.key==='Enter'&&e.target.id==='duNguoi'){ e.preventDefault(); duNhanhGhi(k,d); } };
-  d.onclose=()=>{ const n=duNhanhVe(k); if(n) n.focus({preventScroll:true}); };   // con trỏ về nút vừa bấm (hết món thì về thẻ)
+  d.onclose=()=>{ const n=duNhanhVe(k); if(n) n.focus({preventScroll:true}); };   // con trỏ về nút của nơi đó (hoặc thẻ / ô tìm)
   d.showModal(); document.getElementById('duNguoi').focus();
 }
 function duNhanhGhi(k,d){
   const noi=duNhanhNoi(k); if(!noi) return; const ds=noi.ds, nguoi=(document.getElementById('duNguoi').value||'').trim().replace(/\s+/g,' ');
   if(!ds.length){ d.close(); return; }
-  DU_NGUOI=nguoi; snap(ds.map(a=>a.stt));
-  ds.forEach(a=>{ const r=touch(a.stt); r.tt=a.sl; r.nf=false; if(r.phong==null) r.phong=roomOf(a); if(!r.cond) r.cond='tot'; });
+  DU_NGUOI=nguoi; const lan=Date.now(); snap(ds.map(a=>a.stt));
+  ds.forEach(a=>{ const r=touch(a.stt); r.tt=a.sl; r.nf=false; r.dn=lan; if(r.phong==null){ r.phong=roomOf(a); r.dnp=1; } if(!r.cond){ r.cond='tot'; r.dnc=1; } });
   LOGCTX={bulk:true,tag:'Đủ nhanh',title:`Đủ tất cả còn lại: ${ds.length} tài sản · ${noi.ten}${nguoi?' · người báo đủ: '+nguoi:''}`};
   save(); d.close(); const y=window.scrollY; render(); window.scrollTo(0,y);
-  flash('ok','✓',`Đã kiểm đủ ${ds.length} món`,noi.ten+(nguoi?' · '+nguoi+' báo đủ':'')); toast('Bấm Hoàn tác nếu đánh dấu nhầm',true);
+  flash('ok','✓',`Đã kiểm đủ ${ds.length} món`,noi.ten+(nguoi?' · '+nguoi+' báo đủ':'')); toast('Đã đánh dấu đủ. Muốn trả lại thì bấm “Bỏ đủ nhanh”.');
 }
-function duNhanhVe(k){ return app.querySelector(`[data-act="dunhanh"][data-k="${CSS.escape(k)}"]`)||(k.startsWith('dv:')?app.querySelector(`a[href="#dv-${CSS.escape(k.slice(3))}"]`):app.querySelector(`a.room[href="#phong-${CSS.escape(k.slice(2).split('|')[0])}"]`)); }
+// "Bỏ đủ nhanh": trả các món còn dấu đủ nhanh về chưa kiểm (bỏ cả tình trạng / phòng do đánh dấu nhanh điền); giữ ghi chú, phòng ban…
+function duBo(k){
+  const noi=duNhanhNoi(k); if(!noi||!noi.bo.length) return; const ds=noi.bo;
+  snap(ds.map(a=>a.stt));
+  ds.forEach(a=>{ const r0=S.rows[a.stt], c=r0.dnc, p=r0.dnp, r=touch(a.stt); r.tt=null; r.nf=false; if(c) delete r.cond; if(p) delete r.phong; });
+  LOGCTX={bulk:true,tag:'Đủ nhanh',title:`Bỏ đủ nhanh: ${ds.length} tài sản · ${noi.ten} (trở lại chưa kiểm)`};
+  save(); refreshRooms(); const y=window.scrollY; render(); window.scrollTo(0,y);
+  flash('info','↺',`Đã bỏ đủ ${ds.length} món`,noi.ten+' · trở lại chưa kiểm');
+  const n=duNhanhVe(k); if(n) n.focus({preventScroll:true});
+}
+function duNhanhVe(k){
+  const nut=act=>[...app.querySelectorAll(`[data-act="${act}"][data-k="${CSS.escape(k)}"]`)].find(b=>b.getClientRects().length);
+  return nut('dunhanh')||nut('dubo')||(k.startsWith('dv:')?app.querySelector(`a[href="#dv-${CSS.escape(k.slice(3))}"]`)
+    :k.startsWith('p:')?app.querySelector(`a.room[href="#phong-${CSS.escape(k.slice(2).split('|')[0])}"]`):document.getElementById('q'));
+}
 function roomTile(r,uid,i){
   const sub=uid?r.list.filter(a=>a.unit===uid):r.list;
   const c=count(sub); const none=r.slug===NOROOM; const done=xong(c)&&!none; const us=Object.keys(unitsIn(r.list));
@@ -2159,8 +2203,8 @@ function roomTile(r,uid,i){
   // chưa xong: còn chưa kiểm thì ghi số chưa kiểm; kiểm hết mà còn lệch / chưa tìm thấy thì ghi rõ (không tính là xong)
   const st=done?(c.tong?'Xong':'Xong · 0 tài sản'):c.chua?c.chua+' chưa kiểm':[c.lech?c.lech+' lệch':'',c.nf?c.nf+' chưa thấy':''].filter(Boolean).join(' · ');
   // "Đủ tất cả" nhanh (người dùng chốt 27/11/2026): nút nằm dưới đáy thẻ, ngoài đường link của thẻ
-  const nDu=!none&&duNhanhDuoc()?duNhanhDs(sub).length:0;
-  if(nDu) return `<div class="room-o">${roomTile0(r,uid,i,{c,none,done,us,pct,tone,p,gc,st})}${duNhanhNut('p:'+r.slug+(uid?'|'+uid:''),nDu,'phòng '+r.name,'room-du')}</div>`;
+  const du=none?'':duNutHTML('p:'+r.slug+(uid?'|'+uid:''),'phong');
+  if(du) return `<div class="room-o">${roomTile0(r,uid,i,{c,none,done,us,pct,tone,p,gc,st})}<div class="room-du">${du}</div></div>`;
   return roomTile0(r,uid,i,{c,none,done,us,pct,tone,p,gc,st});
 }
 function roomTile0(r,uid,i,{c,none,done,us,pct,tone,p,gc,st}){
@@ -2214,7 +2258,7 @@ function unitCard(u){
     <div class="up"><span class="num">Đã kiểm ${c.da}/${c.tong}</span><b class="num">${pct}%</b></div>
     ${barHTML(c)}
     <div class="f"><span>${nR} vị trí${c.nf?` · <span style="color:var(--bad)">${c.nf} chưa thấy</span>`:''}</span><span class="${c.novt?'gap':''}">${c.novt?c.novt+' chưa có vị trí':'Đủ vị trí'}</span></div>
-    <div class="acts"><a class="btn sm pri" href="#dv-${u.id}">${ic('ListChecks')}Kiểm theo sheet</a><button class="btn sm" data-sel="${u.id}">${ic('MapPin')}Xem các phòng</button>${(()=>{ const n=!u.review&&duNhanhDuoc()?duNhanhDs(BY_UNIT[u.id]).length:0; return n?duNhanhNut('dv:'+u.id,n,u.ten):''; })()}</div>
+    <div class="acts"><a class="btn sm pri" href="#dv-${u.id}">${ic('ListChecks')}Kiểm theo sheet</a><button class="btn sm" data-sel="${u.id}">${ic('MapPin')}Xem các phòng</button>${duNutHTML('dv:'+u.id,'the')}</div>
   </div>`;
 }
 function unitsGridHTML(){
@@ -2442,21 +2486,19 @@ function listGroups(rows,groupBy){
   const keys=Object.keys(g).sort((a,b)=>groupBy==='unit'?UNITS.findIndex(u=>u.id===a)-UNITS.findIndex(u=>u.id===b):((a===''?1:0)-(b===''?1:0)||a.localeCompare(b,'vi',{numeric:true})));
   return keys.map(k=>{const cc=count(g[k]);const title=groupBy==='unit'?esc(UNIT[k].ten):(k?esc(k):'Chưa có vị trí');
     const link=groupBy==='unit'?`<a class="glink" href="#dv-${k}">Mở sheet ${esc(UNIT[k].sheet)} →</a>`:`<a class="glink" href="#phong-${k?slugify(k):NOROOM}" data-act="goto" data-u="${V.id}">Kiểm tại phòng này →</a>`;
-    return `<div class="grp ${groupBy!=='unit'&&!k?'none':''}" data-g="${esc(k)}" data-by="${groupBy}"><b>${title}</b><span class="num">${g[k].length} dòng · ${cc.chua} chưa kiểm</span>${link}</div><div class="list">${xepDs(g[k]).map(rowHTML).join('')}</div>`;}).join('');
+    return `<div class="grp ${groupBy!=='unit'&&!k?'none':''}" data-g="${esc(k)}" data-by="${groupBy}"><b>${title}</b><span class="num">${g[k].length} dòng · ${cc.chua} chưa kiểm</span>${V.type==='room'||V.type==='unit'?duChoHTML('g:'+groupBy+':'+k,'nhom','du-dau'):''}${link}</div><div class="list">${xepDs(g[k]).map(rowHTML).join('')}</div>${V.type==='room'||V.type==='unit'?duChoHTML('g:'+groupBy+':'+k,'cuoi','du-cuoi'):''}`;}).join('');
 }
 function toolsHTML(c,groupLabel,bulk,F0){
   const F=F0||[['all','Tất cả',c.tong],['chua','Chưa kiểm',c.chua],['du','Đủ',c.du+c.hoso],['lech','Lệch',c.lech],['nf','Chưa tìm thấy',c.nf]];
-  const nb=bulkCandidates().length;
   return `<div class="tools">
     <label class="sbox search">${ic('Search')}<input class="in" id="q" type="search" placeholder="Tìm theo STT, mã, tên, phòng…" value="${esc(ui.q)}" aria-label="Tìm tài sản"></label>
     ${xepHTML('ds',[['','STT tăng dần'],['stt-','STT giảm dần'],['az','Tên A → Z'],['za','Tên Z → A']])}
     <div class="seg" role="group" aria-label="Lọc theo kết quả">${F.map(([k,l,n])=>`<button data-filter="${k}" aria-pressed="${ui.filter===k}">${l} <em class="num">${n}</em></button>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="grp" ${ui.group?'checked':''}> ${groupLabel}</label>
     ${V.type==='room'&&ui.unit?`<span class="chip">Chỉ đồ của ${esc(UNIT[ui.unit].sheet)}<button data-act="unitall" aria-label="Xem đồ của mọi đơn vị">×</button></span>`:''}
-    ${bulk&&nb?`<button class="btn ${ui.bulkArm?'armed':''}" data-act="bulk" style="margin-left:auto">${ui.bulkArm?`Bấm lần nữa: đánh dấu đủ ${nb} món`:`Đủ tất cả còn lại (${nb})`}</button>`:''}
+    ${bulk?duChoHTML('tr:','trang','du-tr'):''}
   </div>`;
 }
-function bulkCandidates(){ const l=currentList()||[]; return filtered(l).filter(a=>res(a)==='chua'&&!a.hoso); }
 function psHTML(key){
   const ps=S.ps[key]||[];
   return `<section class="panel" style="margin-top:22px" aria-label="Tài sản phát sinh">
@@ -3362,7 +3404,7 @@ function refreshRow(stt){
   if(V.type==='unit'){ const e=document.getElementById('endbox'); if(e) e.innerHTML=endHTML(c,unitState(V.id),S.ps[V.id]||[]); }
   const F={all:c.tong,chua:c.chua,du:c.du+c.hoso,lech:c.lech,nf:c.nf};
   app.querySelectorAll('[data-filter]').forEach(b=>b.querySelector('em').textContent=F[b.dataset.filter]);
-  const bb=app.querySelector('[data-act="bulk"]'); if(bb){ const n=bulkCandidates().length; if(!n) bb.remove(); else if(!ui.bulkArm) bb.textContent=`Đủ tất cả còn lại (${n})`; }
+  duNhanhCapNhat();   // số trên nút "Đủ tất cả" / "Bỏ đủ nhanh" (thanh công cụ, đầu nhóm)
   updateBadge();
 }
 /* đổi phòng: lưu, dựng lại danh sách để tài sản nhảy sang đúng nhóm phòng, cho phép hoàn tác */
@@ -3378,7 +3420,7 @@ function moveRoom(stt,val){
   flash('info','→',val?`Đã chuyển vào ${val}`:'Đã bỏ vị trí',`${a.ma||'STT '+a.stt} · ${a.short}${from?' · trước đó: '+from:''}`);
   toast('Bấm Hoàn tác nếu chọn nhầm phòng',true);
 }
-function touch(stt){ const r=S.rows[stt]||(S.rows[stt]={}); r.at=Date.now(); if(WEB&&!ME&&!touch.asked){ touch.asked=true; askName(); } if(ME) r.by=ME; unitState(BY_STT[stt].unit).started=true; return r; }
+function touch(stt){ const r=S.rows[stt]||(S.rows[stt]={}); delete r.dn; delete r.dnc; delete r.dnp; r.at=Date.now();   /* sửa tay → bỏ dấu "đủ nhanh" */ if(WEB&&!ME&&!touch.asked){ touch.asked=true; askName(); } if(ME) r.by=ME; unitState(BY_STT[stt].unit).started=true; return r; }
 function refocusAfter(id,fn){ const el=document.getElementById(id); const pos=el?el.selectionStart:null; fn(); const n=document.getElementById(id); if(n){ n.focus(); if(pos!=null) try{n.setSelectionRange(pos,pos);}catch(e){} } }
 
 /* ---------- events ---------- */
@@ -3421,14 +3463,6 @@ app.addEventListener('click',e=>{
   if(act==='reset'){ if(MODE!=='local') return; S=blank(); LOGCTX={bulk:true,title:'Xoá dữ liệu mẫu'}; save(); refreshRooms(); route(); toast('Đã xoá dữ liệu mẫu'); return; }
   if(act==='more'){ ui.open[stt]=!ui.open[stt]; refreshRow(stt); return; }
   if(act==='xt'&&a){ moMoRong(a); return; }   // nút ⋯: mã QR + ảnh của tài sản (anh.js)
-  if(act==='bulk'){
-    if(!ui.bulkArm){ ui.bulkArm=true; b.classList.add('armed'); b.textContent=`Bấm lần nữa: đánh dấu đủ ${bulkCandidates().length} món`; clearTimeout(ui._arm); ui._arm=setTimeout(()=>{ui.bulkArm=false; const x=app.querySelector('[data-act="bulk"]'); if(x){x.classList.remove('armed'); x.textContent=`Đủ tất cả còn lại (${bulkCandidates().length})`;}},4000); return; }
-    const list=bulkCandidates(); snap(list.map(x=>x.stt));
-    list.forEach(x=>{ const r=touch(x.stt); r.tt=x.sl; r.nf=false; if(r.phong==null) r.phong=roomOf(x); if(!r.cond) r.cond='tot'; });
-    const place=V.type==='room'?ROOMNAME[V.id]||'':UNIT[V.id]?.ten||'';
-    LOGCTX={bulk:true,title:`Đủ tất cả còn lại: ${list.length} tài sản${place?' · '+place:''}`};
-    ui.bulkArm=false; save(); render(); flash('ok','✓',`Đã kiểm đủ ${list.length} món`,place); toast('Bấm Hoàn tác nếu đánh dấu nhầm',true); return;
-  }
   if(['du','nf','hoso','inc','dec','clr','here'].includes(act)) snap([stt]);
   if(act==='du'){ const r=touch(stt); r.tt=a.sl; r.nf=false; if(r.phong==null) r.phong=a.vt0; if(!r.cond) r.cond='tot'; }
   if(act==='nf'){ const r=touch(stt); if(r.nf){ r.nf=false; r.tt=null; delete S.xm[stt]; save(); refreshRow(stt); flashRes(stt); return; }
@@ -3483,7 +3517,8 @@ app.addEventListener('click',e=>{
     toast('Bấm Hoàn tác nếu ghi nhầm',true); return;
   }
   if(act==='reload'){ location.reload(); return; }
-  if(act==='dunhanh'){ if(duNhanhDuoc()) duNhanhMo(b.dataset.k,b); return; }   // "Đủ tất cả" trên thẻ đơn vị / thẻ phòng
+  if(act==='dunhanh'){ if(duNhanhDuoc()) duNhanhMo(b.dataset.k); return; }   // "Đủ tất cả": thẻ đơn vị / thẻ phòng / đầu nhóm / thanh công cụ
+  if(act==='dubo'){ if(duNhanhDuoc()) duBo(b.dataset.k); return; }   // "Bỏ đủ nhanh" (luôn sẵn)
   if(act==='ttbo'){ ui.tt=null; render(); return; }   // trang Kết quả: bỏ lọc tình trạng mở từ biểu đồ
   if(act==='xlsx'){
     if(!window.xuatExcelKeToan){ toast('Chưa tải được chức năng xuất Excel'); return; }

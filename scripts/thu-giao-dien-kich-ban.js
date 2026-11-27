@@ -1163,50 +1163,82 @@
   // vẫn đứng đầu; trang gom nhóm thì xếp trong từng nhóm (Tổng hợp: trong từng phòng · bộ môn); lưới phòng giữ tòa → tầng; Lịch sử chỉ theo thời gian
   // Biểu đồ tiến độ (người dùng nâng cấp 21/11/2026, chọn đủ 8 ý): thước đo, lọc chéo tòa ↔ đơn vị, tòa → tầng, xếp / ẩn / ghi %, tiến độ
   // theo ngày, tình trạng & trạng thái sử dụng (mở danh sách), theo người kiểm (chỉ Quản trị — quy tắc 16), tải ảnh + Excel (có lịch sử)
-  // "Đủ tất cả" nhanh trên thẻ đơn vị / thẻ phòng (người dùng chốt 27/11/2026): chỉ tài sản chưa kiểm, bỏ qua chưa có vị trí + 3 sheet lẻ,
-  // hộp xác nhận có ô "Người báo đủ" (ghi lịch sử), Hoàn tác, tài khoản chỉ xem không có nút
+  // "Đủ tất cả" nhanh (người dùng chốt 27/11/2026): thẻ đơn vị / thẻ phòng / đầu mỗi nhóm + nút chung trong trang; chỉ tài sản chưa kiểm,
+  // bỏ qua chưa có vị trí + 3 sheet lẻ; hộp xác nhận có ô "Người báo đủ" (ghi lịch sử); "Bỏ đủ nhanh" luôn sẵn (chỉ trả món còn dấu đủ
+  // nhanh, món đã sửa tay giữ nguyên); tài khoản chỉ xem không có nút
   KB['du-nhanh'] = async () => {
-    const dlg = () => document.getElementById('duDlg'), nutDv = id => app.querySelector(`[data-act="dunhanh"][data-k="dv:${id}"]`);
+    const dlg = () => document.getElementById('duDlg'), nut = (act, k) => app.querySelector(`[data-act="${act}"][data-k="${k}"]`);
+    const xacNhan = async (nguoi) => { document.getElementById('duNguoi').value = nguoi || ''; dlg().querySelector('[data-du="ok"]').click(); await W(500); };
     await go('don-vi');
-    const u = UNITS.find(x => !x.review && duNhanhDs(BY_UNIT[x.id]).length >= 3 && BY_UNIT[x.id].some(a => res(a) !== 'chua'));
-    const ds0 = duNhanhDs(BY_UNIT[u.id]), khac = BY_UNIT[u.id].filter(a => !ds0.includes(a)).map(a => [a, JSON.stringify(S.rows[a.stt] || null)]);
-    ok(nutDv(u.id) && nutDv(u.id).textContent.includes(`(${nf.format(ds0.length)})`) && UNITS.filter(x => x.review).every(x => !nutDv(x.id))
-      && UNITS.filter(x => !x.review && !duNhanhDs(BY_UNIT[x.id]).length).every(x => !nutDv(x.id)),
+    const u = UNITS.find(x => !x.review && duNhanhDs(BY_UNIT[x.id]).length >= 3 && BY_UNIT[x.id].some(a => res(a) !== 'chua')), kU = 'dv:' + u.id;
+    const ds0 = duNhanhDs(BY_UNIT[u.id]), goc = new Map(ds0.map(a => [a.stt, [(S.rows[a.stt] || {}).cond, (S.rows[a.stt] || {}).phong]])), khac = BY_UNIT[u.id].filter(a => !ds0.includes(a)).map(a => [a, JSON.stringify(S.rows[a.stt] || null)]);
+    ok(nut('dunhanh', kU) && nut('dunhanh', kU).textContent.includes(`(${nf.format(ds0.length)})`) && UNITS.filter(x => x.review).every(x => !nut('dunhanh', 'dv:' + x.id))
+      && UNITS.filter(x => !x.review && !duNhanhDs(BY_UNIT[x.id]).length).every(x => !nut('dunhanh', 'dv:' + x.id)),
       `thẻ đơn vị ${u.sheet}: có nút “Đủ tất cả còn lại (${ds0.length})”; 3 sheet lẻ và đơn vị không còn món chưa kiểm thì không có nút`);
     // Huỷ: không đổi gì, con trỏ về nút
-    nutDv(u.id).click(); await W(300);
+    nut('dunhanh', kU).click(); await W(300);
     ok(dlg() && dlg().open && dlg().textContent.includes(`ĐỦ ${nf.format(ds0.length)} tài sản chưa kiểm`) && document.activeElement === document.getElementById('duNguoi'),
       'bấm nút: mở hộp xác nhận nói rõ số món, con trỏ ở ô “Người báo đủ”');
     await loadScript('https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js');
     { const k = await axe.run(document, AXE); ok(!k.violations.length, 'hộp xác nhận + trang Kiểm theo phòng ban đạt trợ năng WCAG 2.2 AA' + (k.violations.length ? ': ' + k.violations.map(v => `${v.id} (${v.nodes[0].target.join(' ')})`).join('; ') : '')); }
     dlg().querySelector('[data-du="huy"]').click(); await W(300);
-    ok(!dlg().open && ds0.every(a => res(a) === 'chua') && document.activeElement === nutDv(u.id), 'Huỷ: không đánh dấu gì, con trỏ về nút');
+    ok(!dlg().open && ds0.every(a => res(a) === 'chua') && document.activeElement === nut('dunhanh', kU), 'Huỷ: không đánh dấu gì, con trỏ về nút');
     // Đánh dấu đủ, ghi người báo đủ (Enter trong ô)
-    nutDv(u.id).click(); await W(300);
+    nut('dunhanh', kU).click(); await W(300);
     const o = document.getElementById('duNguoi'); o.value = 'Trưởng khoa Thử';
     o.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await W(500);
-    ok(!dlg().open && ds0.every(a => res(a) === 'du' && roomOf(a)) && khac.every(([a, s]) => JSON.stringify(S.rows[a.stt] || null) === s),
+    ok(!dlg().open && ds0.every(a => res(a) === 'du' && S.rows[a.stt].dn) && khac.every(([a, s]) => JSON.stringify(S.rows[a.stt] || null) === s),
       `đánh dấu đủ ${ds0.length} món chưa kiểm; ${khac.length} món khác (đã có kết quả, chưa có vị trí, hồ sơ) giữ nguyên`);
     { const e = LOGMINE[0]; ok(e.bulk === ds0.length && /người báo đủ: Trưởng khoa Thử/.test(e.title) && ds0.every(a => (e.keys || []).includes(a.key)),
       'lịch sử: 1 dòng gộp ghi số món, nơi, người báo đủ; lý lịch từng tài sản thấy được'); }
-    ok(!nutDv(u.id) && document.activeElement === app.querySelector(`a[href="#dv-${u.id}"]`), 'hết món chưa kiểm: nút biến mất, con trỏ về thẻ đơn vị');
-    document.getElementById('toastUndo').click(); await W(400);
-    ok(ds0.every(a => res(a) === 'chua'), 'Hoàn tác: trả lại chưa kiểm');
+    ok(!nut('dunhanh', kU) && nut('dubo', kU) && nut('dubo', kU).textContent.includes(`(${nf.format(ds0.length)})`) && document.activeElement === nut('dubo', kU),
+      `đã đủ hết: nút đổi thành “Bỏ đủ nhanh (${ds0.length})” (như nút Đủ ↔ Kiểm lại), con trỏ ở nút đó`);
+    // sửa tay 1 món → món đó không còn bị "Bỏ đủ nhanh"
+    const tay = ds0[0]; await go('ts-' + tay.key); app.querySelector(`.row[data-stt="${tay.stt}"] [data-act="dec"]`).click(); await W(300);
+    const kq0 = res(tay);
+    render(); await go('don-vi');   // giống tải lại trang: nút vẫn còn
+    ok(nut('dubo', kU) && nut('dubo', kU).textContent.includes(`(${nf.format(ds0.length - 1)})`), `sửa tay 1 món: “Bỏ đủ nhanh” còn ${ds0.length - 1} món, vẫn còn nút sau khi vẽ lại trang`);
+    nut('dubo', kU).click(); await W(400);
+    ok(ds0.slice(1).every(a => res(a) === 'chua' && !S.rows[a.stt].dn && S.rows[a.stt].cond === goc.get(a.stt)[0] && S.rows[a.stt].phong === goc.get(a.stt)[1]) && res(tay) === kq0 && /Bỏ đủ nhanh: /.test(LOGMINE[0].title),
+      `“Bỏ đủ nhanh”: ${ds0.length - 1} món về chưa kiểm (tình trạng, phòng trả như trước); món sửa tay giữ “${RES_LABEL[kq0]}”; có lịch sử`);
+    ok(nut('dunhanh', kU) && document.activeElement === nut('dunhanh', kU), 'sau khi bỏ: nút trở lại “Đủ tất cả còn lại”, con trỏ ở nút');
+    // trong trang phòng: nút ở đầu mỗi nhóm + nút chung
+    const ph = Object.values(buildRooms()).find(r => r.slug !== NOROOM && Object.keys(unitsIn(duNhanhDs(r.list))).length >= 2);
+    await go('phong-' + ph.slug);
+    const nhom = Object.keys(unitsIn(duNhanhDs(ph.list))), g1 = nhom[0], g2 = nhom[1], kg1 = 'g:unit:' + g1, kg2 = 'g:unit:' + g2;
+    const n1 = duNhanhDs(ph.list).filter(a => a.unit === g1), n2 = duNhanhDs(ph.list).filter(a => a.unit === g2), nAll = duNhanhDs(ph.list).length;
+    ok(nut('dunhanh', 'tr:') && nut('dunhanh', 'tr:').textContent.includes(`Đủ tất cả còn lại (${nAll})`) && nut('dunhanh', kg1).textContent.includes(`Đủ cả nhóm (${n1.length})`)
+      && nut('dunhanh', kg2).closest('.grp'), `trang phòng ${ph.name}: nút chung “Đủ tất cả còn lại (${nAll})” + nút “Đủ cả nhóm” ở đầu từng nhóm (${UNIT[g1].sheet}, ${UNIT[g2].sheet})`);
+    nut('dunhanh', kg1).click(); await W(300);
+    ok(dlg().open && dlg().querySelector('.du-noi').textContent.includes(UNIT[g1].ten), 'hộp xác nhận ghi rõ phòng · nhóm');
+    await xacNhan('');
+    ok(n1.every(a => res(a) === 'du') && n2.every(a => res(a) === 'chua') && nut('dubo', kg1) && !nut('dunhanh', kg1) && nut('dunhanh', kg2)
+      && nut('dunhanh', 'tr:').textContent.includes(`(${nAll - n1.length})`) && nut('dubo', 'tr:'), 'đủ cả 1 nhóm: chỉ nhóm đó đủ; nhóm kia, nút chung cập nhật số; nhóm đó có “Bỏ đủ nhanh”');
+    { const b2 = n2[0]; app.querySelector(`.row[data-stt="${b2.stt}"] [data-act="du"]`).click(); await W(300);
+      ok(n2.length === 1 ? !nut('dunhanh', kg2) : nut('dunhanh', kg2).textContent.includes(`(${n2.length - 1})`), 'bấm Đủ từng món: số trên nút nhóm tự giảm'); }
+    nut('dubo', kg1).click(); await W(400);
+    ok(n1.every(a => res(a) === 'chua') && res(n2[0]) === 'du' && nut('dunhanh', kg1), '“Bỏ đủ nhanh” của nhóm: chỉ trả nhóm đó, món kiểm từng cái ở nhóm khác giữ nguyên');
+    { const k = await axe.run(document, AXE); ok(!k.violations.length, 'trang phòng có nút nhóm đạt trợ năng WCAG 2.2 AA' + (k.violations.length ? ': ' + k.violations.map(v => `${v.id} (${v.nodes[0].target.join(' ')})`).join('; ') : '')); }
+    // trang sheet: nhóm "Chưa có vị trí" không có nút
+    const uv = UNITS.find(x => !x.review && BY_UNIT[x.id].some(a => !roomOf(a) && res(a) === 'chua' && !a.hoso));
+    if (uv) { await go('dv-' + uv.id);
+      ok(!nut('dunhanh', 'g:room:') && !(nut('dunhanh', 'tr:') || { textContent: '' }).textContent.includes(`(${filtered(BY_UNIT[uv.id]).filter(a => res(a) === 'chua' && !a.hoso).length})`),
+        `trang sheet ${uv.sheet}: nhóm “Chưa có vị trí” không có nút; nút chung không tính món chưa có vị trí`); }
+    else ok(true, 'không có sheet nào còn món chưa có vị trí (bỏ qua bước này)');
     // thẻ phòng
     await go('vi-tri');
     const kp = [...app.querySelectorAll('.room-o [data-act="dunhanh"]')].map(b => b.dataset.k)[0], slug = kp.slice(2), ten = ROOMNAME[slug];
     const dsP = duNhanhDs(roomAssets(slug));
     ok(dsP.length && app.querySelector(`.room-o a.room[href="#phong-${slug}"]`) && !app.querySelector(`.room-o a.room[href="#phong-${NOROOM}"]`),
       `thẻ phòng ${ten}: nút “Đủ tất cả (${dsP.length})” ở đáy thẻ (ngoài đường link của thẻ); nhóm “Chưa có vị trí” không có nút`);
-    app.querySelector(`[data-act="dunhanh"][data-k="${kp}"]`).click(); await W(300);
+    nut('dunhanh', kp).click(); await W(300);
     ok(dlg().open && dlg().textContent.includes('Phòng ' + ten) && dlg().querySelector('.du-ds li'), 'hộp xác nhận ghi đúng phòng, có danh sách tài sản để xem lại');
-    document.getElementById('duNguoi').value = ''; dlg().querySelector('[data-du="ok"]').click(); await W(500);
+    await xacNhan('');
     ok(dsP.every(a => res(a) === 'du') && !/người báo đủ/.test(LOGMINE[0].title) && LOGMINE[0].tag === 'Đủ nhanh', 'không ghi người báo đủ cũng được; lịch sử gắn nhãn “Đủ nhanh”');
-    const the = app.querySelector(`a.room[href="#phong-${slug}"]`);
-    ok(the && !the.closest('.room-o') && (window.xong(count(roomAssets(slug))) ? the.classList.contains('done') : true), 'thẻ phòng hết món chưa kiểm: bỏ nút, thẻ về như cũ');
+    ok(nut('dubo', kp) && !nut('dunhanh', kp) && nut('dubo', kp).closest('.room-o'), 'thẻ phòng đã đủ hết: đáy thẻ còn nút “Bỏ đủ nhanh”');
     // tài khoản chỉ xem: không có nút
     READONLY = true; render(); await W(300);
-    ok(!app.querySelector('[data-act="dunhanh"]'), 'tài khoản chỉ xem (Tra cứu): không có nút “Đủ tất cả”');
+    ok(!app.querySelector('[data-act="dunhanh"],[data-act="dubo"]'), 'tài khoản chỉ xem (Tra cứu): không có nút “Đủ tất cả”, “Bỏ đủ nhanh”');
     READONLY = false; render(); await W(300);
   };
 
@@ -1419,6 +1451,9 @@
     ok(tuyetDoi(r1) - caoDemo() < innerHeight, `trang phòng: tài sản đầu tiên hiện ngay màn hình đầu (cách đầu trang ${Math.round(tuyetDoi(r1) - caoDemo())}px, màn hình cao ${innerHeight}px)`);
     { const q = document.getElementById('q').getBoundingClientRect(), x = app.querySelector('select[data-xep="ds"]').getBoundingClientRect();
       ok(Math.abs(q.top - x.top) < 4 && x.height >= 44 && q.width >= 140, `ô Sắp xếp cùng dòng với ô tìm (người dùng chọn 20/11/2026), cao ≥ 44px, ô tìm còn rộng ${Math.round(q.width)}px`); }
+    { const dau = app.querySelector('.grp .du-c.du-dau:not(:empty)'), cuoi = app.querySelector('.du-c.du-cuoi:not(:empty)');
+      ok((!dau || !dau.getClientRects().length) && cuoi && cuoi.getClientRects().length && cuoi.previousElementSibling.classList.contains('list') && cuoi.querySelector('.btn').getBoundingClientRect().height >= 44,
+        'điện thoại: nút “Đủ cả nhóm” nằm cuối mỗi nhóm (người dùng chọn 27/11/2026), đầu nhóm gọn, nút cao ≥ 44px'); }
     ok(r1.querySelector('.c-act').getBoundingClientRect().top < r1.querySelector('.c-room').getBoundingClientRect().top, 'mỗi dòng: nút Đủ / Không thấy nằm ngay dưới tên, trước ô chọn phòng');
     const bam = [...app.querySelectorAll('#rows .row')].slice(0, 6).flatMap(r => [...r.querySelectorAll('.c-act .btn, select.in, input.in, .stepper button')]).filter(e => e.getClientRects().length);
     const thap = bam.filter(e => e.getBoundingClientRect().height < 44);

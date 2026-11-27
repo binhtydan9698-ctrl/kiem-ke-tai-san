@@ -342,8 +342,15 @@ tham khảo Google Workspace — Audit and investigation, reporting rules — v�
   - **Hộp xác nhận + ô "Người báo đủ"** (không bắt buộc): nói rõ số món, số món giữ nguyên / bỏ qua, có danh sách để xem lại; người báo đủ ghi
     vào lịch sử (1 dòng gộp, nhãn "Đủ nhanh"), **không** vào file cho kế toán; có Hoàn tác.
   - **Bỏ qua tài sản chưa có vị trí** (chưa ghi phòng, 3 sheet lẻ): phải kiểm từng cái rồi ghi phòng — 3 sheet lẻ và nhóm "Chưa có vị trí" không có nút.
-  Tài khoản chỉ xem không có nút. Đánh dấu ≥ 30 món một lần thì quản trị nhận cảnh báo "đổi nhiều mục" (quy tắc 17, không chặn). Nút "Đủ tất
-  cả còn lại" cũ bên trong trang sheet / phòng giữ như cũ (bấm 2 lần). Giữ bằng thử giao diện `du-nhanh`.
+  - **Trong trang phòng / sheet** (người dùng chọn 27/11/2026, thay nút bấm 2 lần cũ): nút **"Đủ cả nhóm (N)"** ở đầu mỗi nhóm (vd. 108 Gamma:
+    nhóm Phòng Hành chính, nhóm FSC3) + nút chung **"Đủ tất cả còn lại"** (theo bộ lọc, ô tìm đang chọn); cùng hộp xác nhận, cùng quy tắc (bỏ qua
+    món chưa có vị trí — nhóm "Chưa có vị trí" không có nút). **Điện thoại: nút nhóm nằm cuối mỗi nhóm** ("Đủ cả nhóm <tên> (N)", dưới món
+    cuối) — người dùng chọn khi gặp xung đột: nút ở đầu nhóm đẩy tài sản đầu tiên xuống dưới màn hình đầu; máy tính giữ ở đầu nhóm.
+  - **"Bỏ đủ nhanh" luôn sẵn** (người dùng chọn: như nút Đủ ↔ Kiểm lại, thay cho Hoàn tác chỉ hiện vài giây): sau khi đánh dấu, chỗ nút có
+    **"↺ Bỏ đủ nhanh (N)"** (thẻ đơn vị, thẻ phòng, đầu nhóm, thanh trên cùng), bấm lúc nào cũng được, kể cả sau khi tải lại trang: trả về chưa
+    kiểm **đúng các món đánh dấu nhanh mà chưa ai sửa tay** (tình trạng, phòng do đánh dấu nhanh điền cũng bỏ); món kiểm từng cái không bị đụng.
+  Tài khoản chỉ xem không có nút. Đánh dấu ≥ 30 món một lần thì quản trị nhận cảnh báo "đổi nhiều mục" (quy tắc 17, không chặn). Giữ bằng thử
+  giao diện `du-nhanh`.
 - **Biểu đồ tiến độ ở Bảng tổng quan** (người dùng nâng cấp 21/11/2026, chọn đủ 8 ý; mã trong `web/bieu-do.js`):
   - Thanh công cụ: **thước đo** Số dòng / Số cái (theo sổ) / Nguyên giá; ô lọc Tòa, Tầng, Đơn vị (dùng được bằng bàn phím), Bỏ lọc, link mở
     trang tòa / sheet; **Tải Excel số liệu** (1 file nhiều sheet: tòa, tầng, đơn vị, ngày, tình trạng, trạng thái sử dụng, người kiểm) — có lịch sử "xuất".
