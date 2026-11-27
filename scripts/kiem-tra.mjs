@@ -389,6 +389,23 @@ console.log('6. Bảo mật và riêng tư (BAO-MAT.md)');
     && /create trigger giu_tai_san_moi before insert or update on public\.kiemke_docs/.test(sql) && /'tao_boi', coalesce\(\(select t\.nhom from public\.thanh_vien t where t\.user_id = auth\.uid\(\)\), ''\)/.test(sql),
     'dang-nhap.sql: quyền Tạo tài sản mới chỉ ghi được tài sản mới của chính mình (không đụng tài sản BBKK); máy chủ tự gắn người tạo và tag "Tạo bởi"');
 }
+// Sao lưu tệp ảnh (npm run sao-luu, người dùng chọn 27/11/2026): chỉ đọc kho ảnh riêng tư bằng phiên đăng nhập; đường dẫn ảnh do người dùng
+// ghi nên không được ghi ra ngoài sao-luu/anh-tai-san; ảnh đã có thì không tải lại (thử bằng mạng giả, không gọi Supabase)
+{
+  process.env.KIEMKE_THU_SAO_LUU = '1';
+  const sl = await import(pathToFileURL(path.join(ROOT, 'scripts', 'sao-luu-supabase.mjs')).href);
+  const os = await import('node:os'), tam = fs.mkdtempSync(path.join(os.tmpdir(), 'kiemke-sl-')), goi = [];
+  const ds = sl.duongDanAnh([{ col: 'anh', id: '1', data: { ds: [{ p: 'ts/1/a.jpg', n: 'ts/1/a-nho.jpg' }, { p: '../../ngoai.jpg', n: 'ts/1/../../b.jpg' }] } },
+    { col: 'moi', id: 'm1', data: { anh: [{ p: 'moi/m1/c.jpg', n: 'moi/m1/c-nho.jpg' }] } }, { col: 'rows', id: '1', data: { ds: [{ p: 'x.jpg' }] } }]);
+  const gia = async (u, o) => { goi.push([u, o && o.method]); return { ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode('anh').buffer }; };
+  const cfg = { url: 'https://vd.supabase.co', key: 'k' };
+  const k1 = await sl.taiAnh(ds, 'tok', path.join(tam, 'anh-tai-san'), { fetch: gia, cfg }), n1 = goi.length;
+  const k2 = await sl.taiAnh(ds, 'tok', path.join(tam, 'anh-tai-san'), { fetch: gia, cfg });
+  ok(ds.length === 6 && k1.moi === 4 && k1.boQua.length === 2 && !fs.existsSync(path.join(tam, 'ngoai.jpg')) && !fs.existsSync(path.join(path.dirname(tam), 'ngoai.jpg'))
+    && goi.every(([u, m]) => !m && u.startsWith(cfg.url + '/storage/v1/object/authenticated/anh-tai-san/')) && k2.moi === 0 && k2.co === 4 && goi.length === n1,
+    'sao lưu tệp ảnh (npm run sao-luu): chỉ đọc kho ảnh riêng tư; đường dẫn lạ (../) không ghi ra ngoài thư mục sao lưu; ảnh đã có thì không tải lại');
+  fs.rmSync(tam, { recursive: true, force: true }); delete process.env.KIEMKE_THU_SAO_LUU;
+}
 
 /* 7. Quy tắc trong mã + bộ quy tắc AGENTS.md (bảng "Quy tắc vàng" phải trỏ đúng tới các bước kiểm tra có thật) */
 console.log('7. Quy tắc trong mã và bộ quy tắc (AGENTS.md)');

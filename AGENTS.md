@@ -71,8 +71,8 @@ Gồm 4 phần chính (trang chủ `#trang-chu`):
 | `npm run dev` | Build rồi mở máy chủ xem thử http://localhost:3000 (chạy nền; sửa `web/` thì chạy lại) |
 | `npm run day-len-web` | Kiểm tra rồi commit + push riêng thư mục dữ liệu Excel |
 | `npm run kiem-tra-web` | Sau khi push: đợi Vercel, soát trang thật + Supabase (chỉ đọc) |
-| `npm run sao-luu` | Sao lưu kết quả Supabase (và Danh bạ) về `sao-luu/` (chỉ đọc). Đã bật đăng nhập: người dùng tự đặt tạm `$env:KIEMKE_TEN`, `$env:KIEMKE_MK` khi chạy |
-| `npm run thu-giao-dien` | Thử giao diện tự động trên Edge/Chrome chạy ngầm (đầu trang, quét mã, in tem + đọc lại mã, lịch sử, quét liên tục, đổi mã, phòng / phòng ban, kết quả, tài sản thất lạc, tài sản ở nhiều phòng, sắp xếp nhanh, biểu đồ tiến độ, đủ tất cả nhanh, xuất cho kế toán, Chung, đăng nhập giả, ảnh, mã hoá, trợ năng WCAG 2.2 AA, điện thoại), chế độ chỉ lưu trên máy, KHÔNG đụng Supabase. **Chạy sau mọi thay đổi giao diện.** |
+| `npm run sao-luu` | Sao lưu kết quả Supabase (và Danh bạ) về `sao-luu/` + **tệp ảnh tài sản** về `sao-luu/anh-tai-san/` (chỉ tải ảnh chưa có; bỏ qua lần này: `$env:KIEMKE_KHONG_ANH='1'`) (chỉ đọc). Đã bật đăng nhập: người dùng tự đặt tạm `$env:KIEMKE_TEN`, `$env:KIEMKE_MK` khi chạy |
+| `npm run thu-giao-dien` | Thử giao diện tự động trên Edge/Chrome chạy ngầm (đầu trang, quét mã, in tem + đọc lại mã, lịch sử, quét liên tục, đổi mã, phòng / phòng ban, kết quả, tài sản thất lạc, tài sản ở nhiều phòng, sắp xếp nhanh, biểu đồ tiến độ, đủ tất cả nhanh, mất mạng (máy chủ giả trong trang), xuất cho kế toán, Chung, đăng nhập giả, ảnh, mã hoá, trợ năng WCAG 2.2 AA, điện thoại), chế độ chỉ lưu trên máy, KHÔNG đụng Supabase. **Chạy sau mọi thay đổi giao diện.** |
 | `npm run theo-doi-supabase` | Đọc thử Supabase (chỉ đọc). GitHub Actions chạy mỗi sáng 8h (`.github/workflows/theo-doi-supabase.yml`): giữ Supabase không bị tạm dừng; không đọc được thì lần chạy báo lỗi → GitHub gửi mail tới email nhận thông báo của tài khoản chủ repo (người dùng muốn nhận ở địa chỉ email công việc, không ghi địa chỉ vào repo công khai). |
 
 ## Skills trong `.agents/skills/`
@@ -107,10 +107,12 @@ Gồm 4 phần chính (trang chủ `#trang-chu`):
      thấy trước khi ghi "Đã tìm thấy" (bỏ "Đã tìm thấy" vì chọn nhầm thì trả về số này). Trang gồm tài sản "Không thấy" và tài sản đếm thiếu.
    - `S.units[id]`: buổi kiểm của đơn vị · `S.ps[key]`: tài sản phát sinh
    - `S.anh[stt]`: danh sách ảnh của tài sản `{ds: [{p: đường dẫn ảnh, n: ảnh nhỏ, at, by}]}` (col `anh`, khoá Mã TSCĐ như `rows`);
-     tệp ảnh nằm ở kho `anh-tai-san` (`ts/<khoá>/…jpg`), không vào file cho kế toán, `npm run sao-luu` chỉ lưu danh sách, không lưu tệp ảnh.
+     tệp ảnh nằm ở kho `anh-tai-san` (`ts/<khoá>/…jpg`), không vào file cho kế toán, `npm run sao-luu` lưu danh sách và tải tệp ảnh về `sao-luu/anh-tai-san/` (người dùng chọn 27/11/2026; ảnh đã có thì bỏ qua; npm test bước 6 soát chỉ đọc, không ghi ra ngoài thư mục).
    - `S.moi[mã tài sản mới]`: tài sản mới tạo trên app (col `moi`, mỗi tài sản một tài liệu) `{ten, sl, phong, dv, ma, ngay, gia,
      ghi_chu, anh:[…], uid, tao_boi, by, at, noi?}`; ảnh ở `moi/<mã>/…jpg`. Vào sổ khi `ma` (hoặc `noi` quản trị nối tay) có trong file BBKK.
 4. Đồng bộ: `save()` so `S` với `LAST` rồi ghi từng tài liệu qua `DB.doc(path).set()`; `listen(col)` nhận thay đổi.
+   Mọi tài liệu chờ gửi (kể cả lịch sử) giữ trong máy `CHO` (localStorage `KEY+'.choGui.<uid>'`) tới khi máy chủ nhận: mất mạng / đóng trang
+   không mất; gửi bù qua `choGuiLai()` — đọc bản trên máy chủ trước, người khác đã sửa thì giữ bản của họ và báo (mục "Quyết định khác").
    `web/supabase-db.js` cung cấp `DB` (giả lập API `db` của Claude artifact) trên bảng `kiemke_docs(col, id, data)`.
 5. "Xuất cho kế toán" (`web/export.js`) chèn 3 cột kết quả vào cuối mọi sheet danh sách của `data/goc.xlsx` (cột Thực tế để trống) + sheet
    "Tài sản phát sinh"; còn lại giữ nguyên file gốc (quy tắc 6).
@@ -303,7 +305,10 @@ tham khảo Google Workspace — Audit and investigation, reporting rules — v�
   người xem; xét 7 ngày): xoá ≥ 5 mục hoặc ≥ 3 lần xoá cách nhau ≤ 10 phút · một lần đổi ≥ 30 mục · sửa kết quả kiểm người khác đã ghi ·
   đổi quyền, khoá / mở khoá, đặt lại mật khẩu, miễn mã 6 số, sao chép khoá dữ liệu, thêm thành viên, xoá danh bạ · ≥ 5 lần xuất / tải
   trong 60 phút · thao tác 22:00–6:00 · thiết bị chưa từng dùng (bảng `thiet_bi`). Báo bằng **thanh đầu trang + số đỏ ở Lịch sử**; "Đã
-  xem" lưu trên máy chủ (col `cb`, chỉ quản trị). Ngưỡng ở `GS_NGUONG` (web/giam-sat.js) — đổi ngưỡng là quyết định của người dùng.
+  xem" lưu trên máy chủ (col `cb`, chỉ quản trị). Ngưỡng mặc định `GS_MAC_DINH` (web/giam-sat.js); **từ 27/11/2026 quản trị chỉnh trên trang**
+  (người dùng chọn): thẻ Cảnh báo › "Chỉnh ngưỡng cảnh báo" — lưu chung `cb/nguong` (chỉ quản trị đọc / ghi), kiểm tra giới hạn từng ô, có
+  "Trả về mặc định"; mỗi lần đổi ghi lịch sử "Đổi ngưỡng cảnh báo giám sát" (trước → sau) và tính là thao tác nhạy cảm (quản trị khác nhận cảnh
+  báo). Giờ lạ hiểu được cả khung qua đêm (22 → 6) lẫn trong ngày. Giữ bằng thử giao diện `giam-sat`. Đổi ngưỡng MẶC ĐỊNH vẫn là quyết định của người dùng.
 - Thao tác mới phải có câu lịch sử (quy tắc 14); tải dữ liệu ra file / ảnh cũng ghi lịch sử (loại "xuất").
 
 ### Quyết định khác của người dùng (giao diện, chức năng)
@@ -326,6 +331,18 @@ tham khảo Google Workspace — Audit and investigation, reporting rules — v�
     (mất / hỏng / điều chuyển / chỉ vị trí khác) giữ nguyên số đã đếm; file kế toán ghi "Phần thiếu: …" ở cột Ghi chú kiểm kê.
   Ô "Chưa tìm thấy" ở Bảng tổng quan chỉ đếm tài sản chưa tìm thấy chờ xác minh; số đỏ ở menu đếm cả tài sản đếm thiếu. Giữ bằng thử giao
   diện `that-lac`.
+- **Biên bản kiểm kê theo đơn vị (PDF)** (người dùng chọn 27/11/2026: "Mẫu gọn do tôi soạn, tải PDF"): trang sheet › khung "Kết thúc buổi kiểm
+  kê" › **Tải biên bản (PDF)** (`web/bien-ban.js`): A4 dọc — Phân hiệu Trường ĐH FPT tại Đà Nẵng / Phòng Hành chính · quốc hiệu, ngày (ngày kiểm
+  hoặc hôm nay) → BIÊN BẢN KIỂM KÊ TÀI SẢN, đơn vị → I. Thành phần (đại diện đơn vị, cán bộ có mặt, kế toán — lấy từ "Thành phần buổi kiểm kê";
+  cán bộ kiểm kê = người đã ghi kết quả) → II. Kết quả (bảng tổng hợp số dòng, số cái theo sổ) → III. Tài sản chênh lệch (thiếu, thừa, chưa
+  tìm thấy: sổ sách, thực tế, vị trí thực tế, ghi chú như file kế toán) → IV. Tài sản phát sinh → V. Ý kiến của đơn vị (dòng chấm) → chữ ký 3
+  bên (Đại diện đơn vị · Kế toán · Đại diện Phòng Hành chính). Ô chưa nhập để dòng chấm viết tay. Không có đầu mối, danh bạ (quy tắc 13). Tải
+  về ghi lịch sử loại "xuất". Giữ bằng thử giao diện `that-lac` (đọc lại chữ trong PDF).
+- **Gửi danh sách thất lạc cho đầu mối** (người dùng chọn 27/11/2026: "Sao chép nội dung thư" + "Tải Excel"): trang Tài sản thất lạc có khung
+  **"Gửi danh sách cho đầu mối"** — mỗi phòng ban có tài sản chờ phản hồi một dòng (đầu mối, email) và nút **Soạn thư** (xem trước; sao chép email,
+  tiêu đề, nội dung thư liệt kê mã, tên, số lượng, đã thấy bao nhiêu, vị trí theo sổ) + nút **Tải Excel** (mỗi phòng ban một sheet: đơn vị, đầu
+  mối ở đầu sheet, cột "Phản hồi của đơn vị" để điền). Đầu mối chỉ ở đây, không vào file cho kế toán (quy tắc 13), không lấy số điện thoại Danh bạ.
+  Sao chép thư, tải Excel ghi lịch sử loại "xuất". Giữ bằng thử giao diện `that-lac`.
 - **Một tài sản ở nhiều phòng** (người dùng đồng ý gợi ý 20/11/2026, vd. dòng sổ "3 ghế": 2 ở 101 Alpha, 1 ở 205 Gamma). Người dùng chọn:
   - **Nhập được ở cả khi kiểm trong phòng**: khung "Đã tìm thấy…" (Tài sản thất lạc) có "Thêm phòng" (mỗi phòng một số lượng); trang phòng ›
     tìm tài sản phòng khác (số lượng > 1) có "Cả … ở đây" (kéo cả dòng như cũ) và **"Một phần ở đây…"** (chỉ ghi số thấy ở phòng này); quét
@@ -351,6 +368,14 @@ tham khảo Google Workspace — Audit and investigation, reporting rules — v�
     kiểm **đúng các món đánh dấu nhanh mà chưa ai sửa tay** (tình trạng, phòng do đánh dấu nhanh điền cũng bỏ); món kiểm từng cái không bị đụng.
   Tài khoản chỉ xem không có nút. Đánh dấu ≥ 30 món một lần thì quản trị nhận cảnh báo "đổi nhiều mục" (quy tắc 17, không chặn). Giữ bằng thử
   giao diện `du-nhanh`.
+- **Lưu chắc khi mạng chập chờn** (người dùng chọn 27/11/2026 khi soát lại code: trước đây mất mạng lâu thì thay đổi chỉ báo lỗi rồi bị bỏ):
+  mọi thay đổi gửi lên dữ liệu chung (và dòng lịch sử) được **giữ trên máy** tới khi máy chủ nhận — mất mạng, đóng / tải lại trang không mất;
+  có mạng lại thì **tự gửi**, không phải làm lại. Đang chờ thì báo "N thay đổi chưa lưu · chờ có mạng" + thanh đầu trang (nút "Thử gửi lại ngay").
+  Người dùng chọn **"Giữ bản của người kia, báo rõ"**: trước khi gửi bù, app đọc lại bản trên máy chủ; trong lúc mất mạng đã có người khác sửa
+  cùng tài sản (cả kết quả, thất lạc, ảnh tính là một mục) thì KHÔNG ghi đè, nhận bản của người kia và báo "N thay đổi của bạn không được gửi…"
+  kèm danh sách (link mở tài sản, bạn đã ghi gì, bản đang giữ của ai) tới khi bấm "Đã xem"; lịch sử thêm 1 dòng "Không gửi … thay đổi".
+  Máy chủ từ chối hẳn (không có quyền…) thì báo "Lỗi lưu" như cũ, không giữ để gửi mãi. Giữ riêng từng tài khoản trên máy dùng chung.
+  Ảnh (tệp lớn) không giữ được khi mất mạng — tải ảnh lên khi có mạng. Giữ bằng thử giao diện `mat-mang`.
 - **Biểu đồ tiến độ ở Bảng tổng quan** (người dùng nâng cấp 21/11/2026, chọn đủ 8 ý; mã trong `web/bieu-do.js`):
   - Thanh công cụ: **thước đo** Số dòng / Số cái (theo sổ) / Nguyên giá; ô lọc Tòa, Tầng, Đơn vị (dùng được bằng bàn phím), Bỏ lọc, link mở
     trang tòa / sheet; **Tải Excel số liệu** (1 file nhiều sheet: tòa, tầng, đơn vị, ngày, tình trạng, trạng thái sử dụng, người kiểm) — có lịch sử "xuất".
@@ -395,6 +420,9 @@ tham khảo Google Workspace — Audit and investigation, reporting rules — v�
   quyền, tối đa 5 ảnh, thu nhỏ ảnh, lịch sử giống hệt. Giữ bằng thử giao diện `anh`, `chung`. Quản trị thấy thêm khung **Dung lượng kho
   ảnh** (đã dùng / 1 GB, còn trống ≈ bao nhiêu ảnh, số ảnh / tệp, trung bình mỗi ảnh, giới hạn, cảnh báo ≥ 80%; hàm máy chủ
   `dung_luong_anh()`) — quy tắc 16.
+- **Ảnh đầu tiên trên trang một tài sản** (người dùng chọn 27/11/2026): ảnh đầu tiên (bản ảnh nhỏ) hiện cạnh tên tài sản, ghi số ảnh, bấm để
+  xem mọi ảnh toàn màn hình; chưa có ảnh thì người tải được ảnh thấy ô "Chưa có ảnh · Thêm ảnh" (mở đúng hộp ⋯), người chỉ xem không thấy gì.
+  Điện thoại: ảnh nhỏ 76px cạnh tên (không đẩy nút Đủ / Không thấy xuống). Giữ bằng thử giao diện `anh`.
 - **Mục đích của kho ảnh** (người dùng nói rõ 17/11/2026, dùng làm căn cứ cho mọi thay đổi phần ảnh): mã tài sản khô khan, ít ai biết
   hình dáng, màu sắc của toàn bộ tài sản; bộ phận mua sắm, kế toán chỉ lo phần việc của họ, không dùng mã cho kiểm kê. Ảnh là **căn cứ
   nhận diện tài sản** cho người quản lý tài sản. Từ nay **cán bộ mua sắm khi mua sẽ tự tải ảnh kèm mã**, người quản lý tài sản lấy

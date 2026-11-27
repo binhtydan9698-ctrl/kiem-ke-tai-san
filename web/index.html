@@ -21,6 +21,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="qr-rules.js"></script>
 <script src="ma-qr.js"></script>
+<script src="bien-ban.js"></script>
 <script src="chung.js"></script>
 <script src="dang-nhap.js"></script>
 <script src="anh.js"></script>
@@ -287,7 +288,6 @@ th .col{display:block;font-family:var(--f-mono);font-weight:400;color:var(--mute
 .ucard b{font-size:13.5px}
 .ucard span{color:var(--muted);font-size:13px}
 .ucard a{font-size:13px;color:var(--accent)}
-.armed{background:var(--warn)!important;border-color:var(--warn)!important;color:var(--surface)!important}
 .toast{display:flex;gap:14px;align-items:center}
 .toast[hidden]{display:none}
 .toast[popover]{top:auto;right:auto;margin:0;border:0;overflow:visible}
@@ -746,6 +746,14 @@ a.btn{text-decoration:none}
 .tsx-qr{display:grid;justify-items:center;gap:4px;padding:6px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .tsx-qr small{font-size:13px;color:#555}
 .tsx-k{font-size:13px;color:var(--muted)} .tsx-k b{color:var(--fg);font-size:15px}
+/* ảnh đầu tiên cạnh tên tài sản (người dùng chọn 27/11/2026): bấm để xem mọi ảnh; chưa có ảnh thì ô "Thêm ảnh" (người tải được ảnh) */
+.tsx-dau{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}.tsx-dau-t{min-width:0;flex:1}
+.tsx-anh{flex:0 0 auto;position:relative;width:128px;height:128px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface-2);cursor:zoom-in}
+.tsx-anh img{width:100%;height:100%;object-fit:cover;display:block}
+.tsx-anh-n{position:absolute;right:6px;bottom:6px;display:inline-flex;gap:3px;align-items:center;background:rgba(0,0,0,.7);color:#fff;font-size:13px;font-weight:600;border-radius:999px;padding:2px 8px}.tsx-anh-n svg{width:14px;height:14px}
+.tsx-anh0{display:grid;place-items:center;align-content:center;gap:4px;border-style:dashed;background:var(--surface);color:var(--muted);font:inherit;font-size:13px;line-height:1.35;text-align:center;cursor:pointer}.tsx-anh0 b{color:var(--accent)}
+.tsx-anh:hover{border-color:var(--accent)}.tsx-anh:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:860px){.tsx-anh{width:76px;height:76px;border-radius:8px}.tsx-anh0 svg{display:none}}
 .tsx h1{font-size:22px;line-height:1.3;margin:4px 0 10px;text-wrap:balance}
 .tsx-dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px 18px;margin:0}
 .tsx-dl dt{font-size:13px;color:var(--muted)} .tsx-dl dd{margin:0;font-weight:500}
@@ -1035,6 +1043,15 @@ a.btn{text-decoration:none}
 .du-c.du-cuoi{display:none}
 /* hộp xác nhận "Đủ tất cả" */
 dialog.du-dlg{width:min(520px,calc(100vw - 24px))}
+/* Tài sản thất lạc › Gửi danh sách cho đầu mối (người dùng chọn 27/11/2026) */
+.xg .xg-l{display:grid;gap:8px;margin:10px 0 12px}
+.xg-it{display:flex;gap:10px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.xg-t{min-width:0;display:grid;gap:2px}.xg-t small{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+dialog.du-dlg.xg-dlg{width:min(700px,calc(100vw - 24px))}
+.xg-f{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}.xg-f>span{color:var(--muted);min-width:64px}.xg-f b{overflow-wrap:anywhere;min-width:0}
+.xg-nl{font-weight:600;font-size:13px;color:var(--muted)}
+#xgThan{width:100%;min-height:220px;font:inherit;font-size:14px;line-height:1.5;white-space:pre-wrap;resize:vertical;box-sizing:border-box}
+.xg-b{display:flex;gap:8px;flex-wrap:wrap}
 .du-f{padding:18px 20px 20px;display:grid;gap:10px}
 .du-f h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0}
 .du-f h2 svg{color:var(--ok)}
@@ -1193,7 +1210,7 @@ body:not([data-mod="kk"]) #nav,body:not([data-mod="qr"]) #navQR,body:not([data-m
 .dm-it{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2fr) auto;gap:8px 16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
 .dm-u{display:grid;gap:1px;min-width:0}.dm-u small{color:var(--muted);font-size:13px}
 .dm-v{display:grid;gap:2px;min-width:0;font-size:14px;overflow-wrap:anywhere}.dm-v small{color:var(--muted);font-size:13px}
-.dm-mail{color:var(--accent);text-decoration:none}.dm-mail:hover{text-decoration:underline}
+.dm-mail{color:var(--accent);text-decoration:underline;text-underline-offset:2px}   /* link nằm giữa chữ phải gạch chân (WCAG: không chỉ phân biệt bằng màu) */
 .dm-it.dm-ed{grid-template-columns:1fr;border-color:var(--accent)}
 .dm-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
 .dm-f .fld{display:grid;gap:4px;min-width:0}.dm-f label{font-size:13px;font-weight:600;color:var(--muted)}
@@ -1299,6 +1316,15 @@ dialog.lb::backdrop{background:#000}
 /* Lịch sử: giám sát hoạt động (giam-sat.js) */
 .gs-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--bad);color:#fff;font-size:13px;font-weight:700;line-height:1;margin-left:2px}
 .gs-bao{margin:0 0 14px}
+/* Lịch sử › Cảnh báo › Chỉnh ngưỡng cảnh báo (quản trị, người dùng chọn 27/11/2026) */
+.gs-ng{margin:10px 0 14px}.gs-ng>summary{cursor:pointer;min-height:24px}
+.gs-ng-f p{margin:8px 0;line-height:2.3}.gs-ng-f .dn-loi:empty{display:none}
+.gs-ng-o{width:86px;display:inline-block;margin:0 4px;text-align:right}
+.gs-ng-g{font-size:13px;line-height:1.5!important}
+/* Lưu chắc khi mạng chập chờn: thanh "chờ có mạng" (#choBao), "không gửi vì người khác đã sửa" (#xdBao) */
+.ch-note.bad{background:var(--bad-soft);border-color:var(--bad)}.ch-note.bad>svg{color:var(--bad)}
+.cho-bao,.xd-bao{margin:0 0 14px}
+.xd-ds{margin:6px 0 10px;padding-left:20px}.xd-ds li{margin:3px 0}
 .ltabs{margin:0 0 12px}.ltabs button{padding:8px 14px;font-size:14px;gap:6px}.ltabs svg{width:16px;height:16px}
 .ltools{flex-wrap:wrap;align-items:center}.ltools select.in{width:auto;max-width:230px}
 .lng{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}.lng .in{width:auto}
@@ -1692,7 +1718,7 @@ function logPut(d,reuse){
   if(i>=0) LOGMINE[i]=e; else LOGMINE.unshift(e);
   if(LOGMINE.length>1000) LOGMINE.length=1000;
   clearTimeout(logPut._t); logPut._t=setTimeout(logKeep,400);
-  if(MODE==='shared'&&DB&&(!READONLY||DN.toi)) WR.next.set('log/'+id,JSON.stringify(e));   // tài khoản Tra cứu vẫn ghi lịch sử (biết ai dùng)
+  if(MODE==='shared'&&DB&&(!READONLY||DN.toi)){ const j=JSON.stringify(e); WR.next.set('log/'+id,j); choGhi('log/'+id,null,j); }   // tài khoản Tra cứu vẫn ghi lịch sử (biết ai dùng); giữ trên máy tới khi gửi được
   if(V.type==='log') logDrawSoon();
   if(V.type==='lylich'&&V.id&&(e.key===V.id||(e.keys||[]).includes(V.id))) llDrawSoon();
   return e;
@@ -1712,30 +1738,145 @@ function save(){
     // quyền "Tạo tài sản mới" (người dùng chốt 17/11/2026): chỉ ghi tài sản mới (col 'moi', máy chủ còn kiểm đúng người tạo);
     // mọi thay đổi khác (tài sản trong file BBKK) trả lại như cũ
     const want=desired(), ch=[], laMoi=p=>p.startsWith('moi/');
-    for(const p in want) if(laMoi(p)&&want[p]!==LAST[p]){ ch.push([p,LAST[p],want[p]]); LAST[p]=want[p]; WR.next.set(p,want[p]); }
-    for(const p in LAST) if(laMoi(p)&&!(p in want)){ ch.push([p,LAST[p],null]); delete LAST[p]; WR.next.set(p,null); }
+    for(const p in want) if(laMoi(p)&&want[p]!==LAST[p]){ ch.push([p,LAST[p],want[p]]); choDoi(p,LAST[p],want[p]); LAST[p]=want[p]; }
+    for(const p in LAST) if(laMoi(p)&&!(p in want)){ ch.push([p,LAST[p],null]); choDoi(p,LAST[p],null); delete LAST[p]; }
     if(Object.keys(want).some(p=>!laMoi(p)&&want[p]!==LAST[p])||Object.keys(LAST).some(p=>!laMoi(p)&&!(p in want))){ restoreFromLast(); toast('Tài sản trong sổ bạn chỉ được xem, thay đổi không được lưu'); }
-    logChanges(ch); kick(); return;
+    logChanges(ch); choLuu(); kick(); return;
   }
   if(READONLY){ LOGCTX=null; restoreFromLast(); toast('Bạn chỉ có quyền xem, thay đổi không được lưu'); return; }
   const want=desired(), ch=[];
-  for(const p in want) if(want[p]!==LAST[p]){ ch.push([p,LAST[p],want[p]]); LAST[p]=want[p]; WR.next.set(p,want[p]); }
-  for(const p in LAST) if(!(p in want)){ ch.push([p,LAST[p],null]); delete LAST[p]; WR.next.set(p,null); }
+  for(const p in want) if(want[p]!==LAST[p]){ ch.push([p,LAST[p],want[p]]); choDoi(p,LAST[p],want[p]); LAST[p]=want[p]; }
+  for(const p in LAST) if(!(p in want)){ ch.push([p,LAST[p],null]); choDoi(p,LAST[p],null); delete LAST[p]; }
   logChanges(ch);
+  choLuu();   // ghi ngay vào máy: đóng / tải lại trang lúc này cũng không mất thay đổi
   kick();
 }
+/* một tài liệu vừa đổi: giữ trên máy (CHO) rồi xếp hàng gửi; tài liệu đang chờ xét lại sau khi mất mạng thì để choGuiLai() gửi
+   (đọc bản trên máy chủ trước, không ghi đè thay đổi của người khác) */
+function choDoi(p,cu,moi){ choGhi(p,cu,moi); if(!CHO[p].x) WR.next.set(p,moi); else choHen(MANG?15000:300); }
 function kick(){ for(const p of WR.next.keys()){ if(WR.busy.size>=6) break; if(!WR.busy.has(p)) runWrite(p); } setSync(); }
 async function runWrite(p){
   const json=WR.next.get(p); WR.next.delete(p); WR.busy.add(p);
   for(let i=0;i<3;i++){
-    try{ const ref=DB.doc(p); if(json==null) await ref.delete(); else await ref.set(JSON.parse(json)); SYNCERR=false; break; }
+    try{ const ref=DB.doc(p); if(json==null) await ref.delete(); else await ref.set(JSON.parse(json)); SYNCERR=false; choDaGui(p,json); break; }
     catch(e){
-      const c=e&&e.code;
+      const c=e&&e.code, mang=choMatMang(e);
+      if(mang&&navigator.onLine===false){ choChoMang(p); break; }   // mất mạng hẳn: giữ trên máy, có mạng lại thì tự gửi
       if((c==='unavailable'||c==='resource_exhausted')&&i<2){ await new Promise(r=>setTimeout(r,600+Math.random()*1200*(i+1))); continue; }
-      writeFailed(c); break;
+      if(mang){ choChoMang(p); break; }
+      choBo(p,json); writeFailed(c); break;   // máy chủ từ chối hẳn (không phải do mạng): gửi lại cũng không được
     }
   }
   WR.busy.delete(p); kick();
+}
+/* ---------- Lưu chắc khi mạng chập chờn (người dùng chọn 27/11/2026: "Giữ bản của người kia, báo rõ") ----------
+   Mọi thay đổi gửi lên dữ liệu chung được giữ trên máy (localStorage, riêng từng tài khoản) tới khi máy chủ nhận: mất mạng, đóng
+   trang, tải lại trang đều không mất — có mạng lại thì tự gửi, không phải làm lại. Trước khi gửi bù, app đọc lại bản trên máy chủ:
+   trong lúc mất mạng đã có người khác sửa cùng mục thì GIỮ BẢN CỦA NGƯỜI KIA (không ghi đè) và báo rõ danh sách để xem lại.
+   CHO = {đường dẫn: {j: JSON muốn gửi | null (xoá), b: JSON trên máy chủ lúc bắt đầu sửa | null, t: lúc sửa, x: 1 = phải xét lại
+   với máy chủ trước khi gửi (đã gặp lỗi mạng, hoặc còn từ lần mở trang trước)}}. Lịch sử (log/…) không cần xét, gửi lại nguyên. */
+let CHO=null, MANG=false, CHO_DANG=false, XD_MOI=[];
+const choUid=()=>(window.DN&&DN.toi&&DN.toi.uid)||'';
+const choLaLog=p=>p.startsWith('log/');
+function choNap(){
+  if(CHO&&CHO._u===choUid()) return CHO;
+  let v={}; try{ v=JSON.parse(localStorage.getItem(KEY+'.choGui.'+choUid())||'{}'); }catch(e){}
+  CHO=Object.defineProperty({},'_u',{value:choUid(),enumerable:false});
+  if(v&&typeof v==='object'&&!Array.isArray(v)) for(const p in v){ const c=v[p]; if(c&&typeof c==='object') CHO[p]=Object.assign({},c,{x:1}); }   // không biết đã tới máy chủ chưa: xét lại
+  return CHO;
+}
+function choLuu(){ clearTimeout(choLuu._t); if(!CHO) return; const k=KEY+'.choGui.'+CHO._u;
+  try{ if(Object.keys(CHO).length) localStorage.setItem(k,JSON.stringify(CHO)); else localStorage.removeItem(k); }catch(e){} }
+function choLuuSau(){ clearTimeout(choLuu._t); choLuu._t=setTimeout(choLuu,400); }
+window.addEventListener('pagehide',()=>choLuu());
+function choGhi(p,cu,moi){ const c=choNap(), o=c[p]; c[p]=Object.assign({j:moi??null,b:o?o.b:(cu??null),t:Date.now()},o&&o.x?{x:1}:{}); choLuuSau(); }
+function choDem(){ return CHO?new Set(Object.keys(CHO).filter(p=>!choLaLog(p)).map(skDuong)).size:0; }   // số mục (một tài sản = 1 mục dù đổi cả kết quả lẫn thất lạc)
+const choCon=()=>!!CHO&&Object.keys(CHO).length>0;
+const choMatMang=e=>!!e&&(e.mang===true||navigator.onLine===false||(!('mang' in e)&&(e instanceof TypeError||e.code==='unavailable')));
+function choHen(ms){ clearTimeout(choHen._t); choHen._t=setTimeout(choGuiLai,ms==null?15000:ms); }
+function choChoMang(p){ const c=CHO&&CHO[p]; if(c) c.x=1; choLuuSau(); const moi=!MANG; MANG=true; choHen(); if(moi){ setSync(); choBaoVe(); } }
+function choDaGui(p,json){
+  const c=CHO&&CHO[p]; if(c){ if(c.j===(json??null)) delete CHO[p]; else c.b=json??null; choLuuSau(); }   // đã sửa tiếp trong lúc gửi: bản trên máy chủ giờ là bản vừa gửi
+  if(MANG){ MANG=false; choBaoVe(); choHen(0); }   // có mạng lại: gửi nốt phần còn chờ
+}
+function choBo(p,json){ const c=CHO&&CHO[p]; if(c&&c.j===(json??null)){ delete CHO[p]; choLuuSau(); } }
+/* so JSON không phụ thuộc thứ tự khoá (máy chủ trả jsonb đã xếp lại khoá); tài sản mới: bỏ phần máy chủ tự gắn (uid, tao_boi) */
+function choSap(v){ return Array.isArray(v)?v.map(choSap):v&&typeof v==='object'?Object.keys(v).sort().reduce((m,k)=>{ m[k]=choSap(v[k]); return m; },{}):v; }
+function choChuan(p,j){ if(j==null) return null; try{ const o=JSON.parse(j); if(p.startsWith('moi/')&&o&&typeof o==='object'){ delete o.uid; delete o.tao_boi; } return JSON.stringify(choSap(o)); }catch(e){ return String(j); } }
+/* bản trên máy chủ sj (JSON | null) so với thay đổi đang chờ của p: 'xong' máy chủ đã có bản của mình · 'gui' chưa ai sửa → gửi bản
+   của mình · 'xd' người khác đã sửa → giữ bản của người kia, báo */
+function choXet(p,sj){ const c=CHO&&CHO[p]; if(!c) return 'xong'; const s=choChuan(p,sj);
+  if(s===choChuan(p,c.j)) return 'xong'; if(choLaLog(p)||s===choChuan(p,c.b)) return 'gui'; return 'xd'; }
+function choApDung(p,j){ const i=p.indexOf('/'), col=p.slice(0,i), k=localKey(col,p.slice(i+1)); if(!COLS.includes(col)||k==null) return null;
+  if(j==null){ delete LAST[p]; delete S[col][k]; } else { LAST[p]=j; S[col][k]=fromBody(col,JSON.parse(j)); } return {col,k}; }
+const skCua=(col,id)=>(KEYED[col]?'a:':col==='units'?'u:':col==='dm'?'d:':col==='moi'?'m:':'p:')+id;
+const skDuong=p=>{ const i=p.indexOf('/'); return choLaLog(p)?p:skCua(p.slice(0,i),p.slice(i+1)); };
+/* gửi bù các thay đổi đang chờ (có mạng lại, mở lại trang, bấm "Thử gửi lại"): đọc bản trên máy chủ rồi mới gửi. Xét theo từng MỤC
+   (một tài sản gồm kết quả + thất lạc + ảnh): chỉ cần một phần của mục đã bị người khác sửa thì giữ cả mục theo bản của người kia. */
+async function choGuiLai(){
+  clearTimeout(choHen._t);
+  if(MODE!=='shared'||!DB||!READY||CHO_DANG) return; choNap();
+  const ds=Object.keys(CHO).filter(p=>!WR.busy.has(p)&&!WR.next.has(p)); if(!ds.length){ setSync(); choBaoVe(); return; }
+  CHO_DANG=true; const doi={}, nhom=new Map(), them=r=>{ if(r) (doi[r.col]=doi[r.col]||[]).push(r.k); };
+  ds.forEach(p=>{ const sk=skDuong(p); nhom.set(sk,(nhom.get(sk)||[]).concat(p)); });
+  try{
+    for(const [sk,ps] of nhom){
+      if(choLaLog(sk)){ const c=CHO[sk]; if(c&&!WR.busy.has(sk)&&!WR.next.has(sk)){ delete c.x; WR.next.set(sk,c.j); } continue; }   // lịch sử: gửi lại nguyên
+      const sjs={}; let mat=false;
+      for(const p of ps){ const c=CHO[p]; if(!c) continue;
+        try{ const sv=await DB.doc(p).get(); sjs[p]=sv==null?null:JSON.stringify(sv); }
+        catch(e){ if(choMatMang(e)){ mat=true; break; } choBo(p,c.j); writeFailed(e&&e.code); } }
+      if(mat){ MANG=true; choHen(); break; }
+      const con=ps.filter(p=>CHO[p]&&(p in sjs)&&!WR.busy.has(p)&&!WR.next.has(p)); if(!con.length) continue;
+      if(con.some(p=>choXet(p,sjs[p])==='xd')){   // người khác đã sửa: giữ cả mục theo bản trên máy chủ, báo
+        const l=con.map(p=>[p,CHO[p],sjs[p]]); con.forEach(p=>{ them(choApDung(p,sjs[p])); delete CHO[p]; }); xdGhiNhan(sk,l); continue; }
+      con.forEach(p=>{ const c=CHO[p]; if(choXet(p,sjs[p])==='xong'){ delete CHO[p]; return; } delete c.x; them(choApDung(p,c.j)); WR.next.set(p,c.j); });
+    }
+  } finally { CHO_DANG=false; }
+  choLuuSau(); kick(); choBaoVe();
+  for(const col in doi) onRemote(col,doi[col]);
+}
+window.addEventListener('online',()=>{ if(choCon()) choHen(300); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&choCon()) choHen(1500); });
+/* thay đổi không gửi vì người khác đã sửa: ghi lịch sử (1 dòng), giữ danh sách trên máy để báo ở đầu trang tới khi bấm "Đã xem".
+   l = [[đường dẫn, thay đổi đang chờ, bản trên máy chủ (JSON | null)]] của một mục */
+function xdGhiNhan(sk,l){
+  choLuuSau();
+  const e={id:sk.slice(2)}; let ai='', t=Date.now(), xoa=false;
+  l.forEach(([p,c,sj])=>{ const col=p.slice(0,p.indexOf('/')); if(!COLS.includes(col)) return; const P=j=>j==null?null:fromBody(col,JSON.parse(j));
+    e[col]=[P(sj),P(c.j)]; const ho=P(sj); if(!ai&&ho&&!Array.isArray(ho)&&ho.by) ai=String(whoLabel(ho.by)||ho.by);
+    if(c.t&&c.t<t) t=c.t; if(sj==null&&c.j!=null&&c.b!=null) xoa=true; });
+  const d=logDescribe(sk,e);
+  if(!d) return;   // hai bản giống nhau về nội dung (vd. cùng ghi Đủ): không có gì để xem lại
+  XD_MOI.push({t,key:d.key||'',title:d.title||'',lines:d.lines||[],ai,xoa});
+  clearTimeout(xdGhiNhan._t); xdGhiNhan._t=setTimeout(xdXong,300);
+}
+function xdDoc(){ try{ const v=JSON.parse(localStorage.getItem(KEY+'.xungDot.'+choUid())||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function xdXong(){
+  const moi=XD_MOI.splice(0); if(!moi.length) return;
+  try{ localStorage.setItem(KEY+'.xungDot.'+choUid(),JSON.stringify(xdDoc().concat(moi).slice(-200))); }catch(e){}
+  logEvent({kind:'kiem',title:`Không gửi ${moi.length} thay đổi làm lúc mất mạng — trong lúc đó đã có người khác sửa (giữ bản của người kia)`,
+    keys:moi.map(x=>x.key).filter(Boolean),lines:moi.map(x=>`${cut(x.title,60)}: ${x.xoa?'mục đã bị xoá; ':''}bạn đã ghi ${x.lines.join('; ')}${x.ai?' · bản đang giữ của '+x.ai:''}`)});
+  choBaoVe(); toast(`${moi.length} thay đổi chưa gửi vì đã có người khác sửa cùng mục — xem danh sách ở đầu trang`);
+}
+const choGio=t=>{ const d=new Date(t), p=n=>String(n).padStart(2,'0'); return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth()+1)}`; };
+/* 2 thanh báo ở đầu trang (gọi sau mỗi lần vẽ trang và khi trạng thái lưu đổi): đang chờ mạng · thay đổi không gửi vì người khác đã sửa */
+function choBaoVe(){
+  const el=document.getElementById('app'); if(!el) return;
+  const n=choDem(), co=MODE==='shared'&&READY&&MANG&&n>0, cu=document.getElementById('choBao');
+  if(!co) cu?.remove();
+  else if(!cu||cu.dataset.n!==String(n)){
+    const h=`<div class="ch-note bad cho-bao" id="choBao" role="status" data-n="${n}">${ic('WifiOff')}<div><b>Mất kết nối — ${n} thay đổi chưa gửi lên dữ liệu chung.</b> Các thay đổi đã được giữ trên máy này (tải lại trang cũng không mất) và sẽ tự gửi khi có mạng, không cần làm lại. Đừng xoá dữ liệu trình duyệt cho tới khi thấy "Đã lưu chung". <button type="button" class="btn sm" data-act="choguilai">Thử gửi lại ngay</button></div></div>`;
+    if(cu) cu.outerHTML=h; else el.insertAdjacentHTML('afterbegin',h);
+  }
+  const L=MODE==='shared'&&READY?xdDoc():[], xc=document.getElementById('xdBao');
+  if(!L.length){ xc?.remove(); return; }
+  if(xc&&xc.dataset.n===String(L.length)) return;
+  const ds=L.slice(-8).reverse().map(x=>{ const a=x.key&&BY_KEY[x.key];
+    return `<li>${a?`<a href="#ts-${encodeURIComponent(a.key)}">${esc(cut(x.title,70))}</a>`:`<b>${esc(cut(x.title,70))}</b>`} — ${x.xoa?'mục này đã bị xoá; ':''}bạn đã ghi: ${esc(cut(x.lines.join('; '),160))}${x.ai?` · bản đang giữ của <b>${esc(x.ai)}</b>`:''} <span class="muted">(bạn sửa lúc ${choGio(x.t)})</span></li>`; }).join('');
+  const h=`<div class="ch-note warn xd-bao" id="xdBao" role="status" data-n="${L.length}">${ic('TriangleAlert')}<div><b>${L.length} thay đổi của bạn không được gửi vì trong lúc mất mạng đã có người khác sửa cùng mục.</b> App giữ bản của người kia (không ghi đè). Hãy mở từng mục xem lại, cần thì ghi lại:<ul class="xd-ds">${ds}</ul>${L.length>8?`<p class="muted">… và ${L.length-8} mục khác (xem đủ ở Lịch sử).</p>`:''}<button type="button" class="btn sm" data-act="xdxem">Đã xem, ẩn thông báo</button></div></div>`;
+  const cb=document.getElementById('choBao');
+  if(xc) xc.outerHTML=h; else if(cb) cb.insertAdjacentHTML('afterend',h); else el.insertAdjacentHTML('afterbegin',h);
 }
 function writeFailed(c){
   SYNCERR=true;
@@ -1748,8 +1889,9 @@ function setSync(){
   let t,k;
   if(MODE==='connecting'||(MODE==='shared'&&!READY)){ t=SLOW?'Chưa kết nối được':'Đang kết nối…'; k=SLOW?'bad':'idle'; }
   else if(MODE==='local'){ t='Chỉ lưu trên máy này'; k='warn'; }
-  else if(READONLY){ t='Chỉ xem'; k='idle'; }
-  else if(WR.busy.size||WR.next.size){ t='Đang lưu…'; k='idle'; }
+  else if(READONLY&&!choDem()){ t='Chỉ xem'; k='idle'; }
+  else if(MANG&&choCon()){ const n=choDem(); t=n?`${n} thay đổi chưa lưu · chờ có mạng`:'Chờ có mạng để lưu'; k='bad'; }
+  else if(WR.busy.size||WR.next.size||choCon()){ t='Đang lưu…'; k='idle'; }
   else if(SYNCERR){ t='Lỗi lưu'; k='bad'; }
   else if(SLOW){ t='Số liệu có thể chưa mới'; k='warn'; }
   else { t='Đã lưu chung'; k='ok'; }
@@ -1757,7 +1899,7 @@ function setSync(){
 }
 function listen(col){
   DB.collection(col).onSnapshot(snap=>{
-    const changed=[];
+    const changed=[]; let gui=false;
     snap.docChanges().forEach(ch=>{
       const id=ch.doc.id, p=col+'/'+id, k=localKey(col,id);
       if(k==null){                                          // tài sản không còn trong file Excel hiện tại: chỉ giữ để đọc
@@ -1765,10 +1907,16 @@ function listen(col){
         return;
       }
       if(WR.busy.has(p)||WR.next.has(p)) return;          // đang ghi bản mới hơn của chính mình
+      if(choNap()[p]){                                      // thay đổi của mình còn chờ gửi (mất mạng / mở lại trang)
+        const sj=ch.type==='removed'?null:JSON.stringify(ch.doc.data()||{});
+        if(choXet(p,sj)!=='xong'){ gui=true; return; }      // chưa nhận: choGuiLai() xét cả mục với máy chủ rồi mới gửi / nhận bản người kia
+        delete CHO[p]; choLuuSau();                         // máy chủ đã có đúng bản của mình
+      }
       if(ch.type==='removed'){ if(p in LAST||S[col][k]){ delete LAST[p]; delete S[col][k]; changed.push(k); } return; }
       const j=JSON.stringify(ch.doc.data()||{}); if(LAST[p]===j) return;
       LAST[p]=j; S[col][k]=fromBody(col,JSON.parse(j)); changed.push(k);
     });
+    if(gui) choHen(300);   // máy chủ vừa gửi dữ liệu tới = có mạng: gửi bù ngay
     if(!snap.metadata.fromCache&&!LOADED.has(col)){ LOADED.add(col); if(LOADED.size===COLS.length){ SLOW=false; if(READY) setSync(); else ready(); } }
     if(changed.length) onRemote(col,changed);
   }, ()=>{ SYNCERR=true; setSync(); });
@@ -1779,6 +1927,7 @@ function ready(){
   const local=loadLocal();
   if(local&&!local.demo&&!moved&&!READONLY&&Object.keys(local.rows||{}).length) MIGRATE=local;
   route(); setSync(); resolveNames();
+  if(MODE==='shared'&&choCon()) choHen(500);   // còn thay đổi chưa gửi từ lần mở trước (mất mạng, đóng trang): xét với máy chủ rồi gửi
 }
 function startLocal(){ MODE='local'; S=loadLocal()||seedDemo(blank()); COLS.forEach(c=>{ if(!S[c]) S[c]={}; }); LOGPREV=desired();
   const di=()=>{ if(DN.toi){ ME=DN.toi.hoTen||DN.toi.ten; showMe(); if(!DN.duocKiemKe()){ READONLY=true; document.body.classList.add('ro'); } } READY=true; refreshRooms(); route(); setSync(); DN.ghiDangNhap(); };
@@ -2734,7 +2883,8 @@ function progHTML(c){
 function endHTML(c,us,ps){
   return `<div class="k"><small>Chưa kiểm</small><b>${c.chua}</b></div><div class="k"><small>Đủ</small><b>${c.du+c.hoso}</b></div><div class="k"><small>Lệch số lượng</small><b>${c.lech}</b></div><div class="k"><small>Chưa tìm thấy</small><b>${c.nf}</b></div><div class="k"><small>Phát sinh</small><b>${ps.length}</b></div>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="u-sign" ${us.signed?'checked':''}> Đã ký biên bản</label>
-  <button class="btn ${us.ended?'':'pri'}" data-act="end">${us.ended?'Mở lại buổi':'Kết thúc buổi'}</button></div>`;
+  <button class="btn ${us.ended?'':'pri'}" data-act="end">${us.ended?'Mở lại buổi':'Kết thúc buổi'}</button>
+  <button type="button" class="btn" data-act="bbpdf">${ic('FileText')}Tải biên bản (PDF)</button></div>`;   // biên bản kiểm kê theo đơn vị (bien-ban.js)
 }
 
 /* Khung nhập phòng + số lượng (người dùng yêu cầu 20/11/2026), dùng ở "Đã tìm thấy…" (Tài sản thất lạc) và "Phân bổ theo phòng" (trang
@@ -2818,11 +2968,73 @@ function viewXM(){
     <li><b>Tìm thấy</b>: bấm <b>Đã tìm thấy…</b>, chọn tổng số đã tìm thấy, phòng và phòng ban nơi tìm thấy → <b>Ghi nhận</b>. Tài sản tự về đúng phòng, phòng ban; thấy đủ tính là Đủ, thấy một phần tính là Thiếu.</li>
     <li><b>Chưa tìm thấy</b>: chọn kết quả <i>Đã chỉ vị trí khác</i> → bấm “Đến phòng này kiểm lại” · <i>Điều chuyển, Hỏng, Xác nhận mất</i> → ghi vào file cho kế toán.</li>
   </ol>
+  ${xmGuiHTML()}
   <div class="sect"><h2>Chờ phản hồi</h2><span class="num">${wait.length} món</span></div>
   <div class="list">${wait.length?wait.map(card).join(''):`<div class="empty">${items.length?'Không còn món nào chờ xác minh.':'Chưa có tài sản nào. Khi kiểm, bấm “Không thấy” (hoặc đếm thiếu) ở tài sản nào thì tài sản đó sẽ tự vào đây.'}</div>`}</div>
   ${done.length?`<div class="sect" style="margin-top:22px"><h2>Đã có kết quả</h2><span class="num">${done.length} món</span></div><div class="list">${done.map(card).join('')}</div>`:''}`;
 }
 
+/* Gửi danh sách tài sản thất lạc cho đầu mối (người dùng chọn 27/11/2026: "Sao chép nội dung thư" + "Tải Excel"): mỗi phòng ban một
+   thư liệt kê tài sản đang chờ phản hồi (chưa tìm thấy / còn thiếu) — xem trước, sao chép email, tiêu đề, nội dung rồi dán vào email /
+   Zalo; Excel mỗi phòng ban một sheet (đơn vị, đầu mối, cột để đơn vị ghi phản hồi). Đầu mối chỉ dùng ở đây và trên app — KHÔNG vào
+   file "Xuất cho kế toán" (quy tắc 13); không lấy số điện thoại trong Danh bạ. Sao chép thư, tải Excel ghi lịch sử loại "xuất". */
+function xmTheoDv(){ const m=new Map(); ASSETS.filter(xmCho).forEach(a=>{ if(!m.has(a.unit)) m.set(a.unit,[]); m.get(a.unit).push(a); });
+  return UNITS.filter(u=>m.has(u.id)).map(u=>[u,m.get(u.id).sort((x,y)=>x.stt-y.stt)]); }
+function xmThayDuoc(a){ const s=S.rows[a.stt]||{}; return res(a)==='thieu'?(+s.tt||0):0; }
+function xmGoi(u){ const d=dmCua(u.id), us=S.units[u.id]||{}; return d&&d.ten?`${d.ten}${d.cv?' – '+d.cv:''}`:us.daidien?`${us.daidien}${u.dd?' – '+u.dd:''}`:(u.dd||'Đại diện đơn vị'); }
+const xmTieuDe=(u,ds)=>`Xác minh ${ds.length} tài sản chưa tìm thấy – ${u.ten} – kiểm kê tài sản 2026`;
+function xmThu(u,ds){
+  const dong=(a,i)=>{ const t=xmThayDuoc(a); return `${i+1}. Mã TSCĐ ${a.ma||'(chưa có mã)'} – ${a.ten} – sổ sách ${a.sl}${t?`, đã thấy ${t} ở ${viTriThucTe(a)||'chưa rõ phòng'} (còn thiếu ${a.sl-t})`:', chưa tìm thấy'} – vị trí theo sổ: ${a.vt0||'chưa có'}`; };
+  return [`Kính gửi: ${xmGoi(u)}, ${u.ten}`,'',`Phòng Hành chính đang kiểm kê tài sản năm 2026. Khi kiểm, ${ds.length} tài sản dưới đây của ${u.ten} chưa tìm thấy hoặc chưa đủ số lượng theo sổ sách:`,'',
+    ...ds.map(dong),'','Nhờ Anh/Chị kiểm tra giúp và phản hồi cho Phòng Hành chính: tài sản hiện đang ở phòng nào, hay đã hỏng, mất, điều chuyển sang đơn vị khác hoặc thanh lý.',
+    '','Trân trọng,',...(ME?[ME]:[]),'Phòng Hành chính'].join('\n');
+}
+function xmGuiHTML(){
+  const g=xmTheoDv(); if(!g.length) return '';
+  return `<details class="panel thu-gon xg" data-nho="xg"${moSan('xg')?' open':''}><summary><h2>Gửi danh sách cho đầu mối <em class="num">${g.length} phòng ban</em></h2><span>Thư, Excel cho từng phòng ban</span></summary>
+    <p class="muted">Mỗi phòng ban một thư liệt kê tài sản đang chờ phản hồi: bấm <b>Soạn thư</b> để xem trước, sao chép rồi dán vào email / Zalo gửi đầu mối. Hoặc tải một file Excel, mỗi phòng ban một sheet (có cột để đơn vị ghi phản hồi).</p>
+    <div class="xg-l">${g.map(([u,ds])=>{ const d=dmCua(u.id); return `<div class="xg-it"><div class="xg-t"><b>${esc(u.ten)}</b> <span class="tag">${ds.length} tài sản</span>
+      <small>${d?`Đầu mối: ${esc(d.ten||'')}${d.cv?' – '+esc(d.cv):''}${d.email?` · <span class="mono">${esc(d.email)}</span>`:' · chưa có email'}`:`Chưa có đầu mối — <a href="#dau-moi">nhập ở Chung › Đầu mối</a>`}</small></div>
+      <button type="button" class="btn sm" data-act="xmthu" data-u="${esc(u.id)}" aria-label="Soạn thư gửi đầu mối ${esc(u.ten)}">${ic('Mail')}Soạn thư</button></div>`; }).join('')}</div>
+    <button type="button" class="btn" data-act="xmxlsx">${ic('FileSpreadsheet')}Tải Excel (mỗi phòng ban một sheet)</button>
+  </details>`;
+}
+function xmThuMo(uid,nut){
+  const g=xmTheoDv().find(([u])=>u.id===uid); if(!g){ toast('Phòng ban này không còn tài sản chờ phản hồi'); return; }
+  const [u,ds]=g, d=dmCua(u.id), tieu=xmTieuDe(u,ds), than=xmThu(u,ds);
+  let dlg=document.getElementById('xgDlg');
+  if(!dlg){ dlg=document.createElement('dialog'); dlg.id='xgDlg'; dlg.className='du-dlg xg-dlg'; dlg.setAttribute('aria-labelledby','xgTieu'); document.body.appendChild(dlg);
+    dlg.addEventListener('click',e=>{ if(e.target===dlg){ dlg.close(); return; } const b=e.target.closest('[data-xg]'); if(b) xmThuBam(b); });
+    dlg.addEventListener('close',()=>{ const n=xmThuMo.nut; xmThuMo.nut=null; if(n&&n.isConnected) n.focus(); else app.querySelector(`[data-act="xmthu"][data-u="${dlg.dataset.u}"]`)?.focus(); }); }
+  xmThuMo.nut=nut||null; dlg.dataset.u=uid;
+  dlg.innerHTML=`<div class="du-f"><h2 id="xgTieu">${ic('Mail')}Thư gửi đầu mối — ${esc(u.ten)}</h2>
+    <div class="xg-f"><span>Gửi tới</span>${d&&d.email?`<b class="mono">${esc(d.email)}</b><button type="button" class="btn sm" data-xg="email">${ic('Copy')}Sao chép email</button>`:`<b>Chưa có email đầu mối</b><a class="btn sm" href="#dau-moi" data-xg="dong">Nhập đầu mối</a>`}</div>
+    <div class="xg-f"><span>Tiêu đề</span><b>${esc(tieu)}</b><button type="button" class="btn sm" data-xg="tieu">${ic('Copy')}Sao chép tiêu đề</button></div>
+    <label class="xg-nl" for="xgThan">Nội dung thư (${ds.length} tài sản)</label><textarea id="xgThan" class="in" readonly rows="12">${esc(than)}</textarea>
+    <div class="xg-b"><button type="button" class="btn pri" data-xg="than">${ic('Copy')}Sao chép nội dung thư</button><button type="button" class="btn" data-xg="dong">Đóng</button></div></div>`;
+  dlg.showModal(); dlg.querySelector('[data-xg="than"]').focus();
+}
+function xmThuBam(b){
+  const dlg=document.getElementById('xgDlg'), v=b.dataset.xg; if(v==='dong'){ dlg.close(); return; }
+  const g=xmTheoDv().find(([u])=>u.id===dlg.dataset.u); if(!g) return; const [u,ds]=g, d=dmCua(u.id);
+  const txt=v==='email'?(d&&d.email||''):v==='tieu'?xmTieuDe(u,ds):xmThu(u,ds), ten=v==='email'?'email':v==='tieu'?'tiêu đề':'nội dung thư';
+  const xong=()=>{ toast(`Đã sao chép ${ten}${v==='than'?' — dán vào email / Zalo gửi đầu mối':''}`);
+    if(v==='than') logEvent({kind:'xuat',title:'Sao chép thư gửi đầu mối: '+u.ten,keys:ds.map(a=>a.key),lines:[`${ds.length} tài sản chưa tìm thấy / còn thiếu`+(d&&d.ten?` · gửi ${d.ten}`:'')]}); };
+  const tay=()=>{ const t=document.getElementById('xgThan'); if(v==='than'&&t){ t.focus(); t.select(); try{ if(document.execCommand('copy')){ xong(); return; } }catch(e){} }
+    toast('Trình duyệt không cho sao chép tự động — bôi đen rồi bấm Ctrl+C'); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(xong,tay); else tay();
+}
+async function xmXlsx(){
+  const g=xmTheoDv(); if(!g.length){ toast('Không có tài sản nào đang chờ phản hồi'); return; }
+  if(!window.xuatNhieuBang){ toast('Chưa tải được chức năng xuất Excel'); return; }
+  const nay=new Date(), p=n=>String(n).padStart(2,'0'), ngay=`${p(nay.getDate())}/${p(nay.getMonth()+1)}/${nay.getFullYear()}`, da=new Set();
+  const bang=g.map(([u,ds])=>{ let t=String(u.sheet||u.id).replace(/[\\\/?*\[\]:]/g,' ').slice(0,31)||'Sheet'; for(let i=2;da.has(t);i++) t=t.slice(0,27)+' ('+i+')'; da.add(t); const d=dmCua(u.id);
+    return {ten:t,tren:[[u.ten],[d?'Đầu mối: '+[d.ten,d.cv,d.email].filter(Boolean).join(' – '):'Chưa có đầu mối (nhập ở Chung › Đầu mối)'],[`${ds.length} tài sản chưa tìm thấy / còn thiếu · lập ngày ${ngay}${ME?' · '+ME:''} – Phòng Hành chính`]],
+      cot:[['STT',7],['Mã TSCĐ',13],['Tên tài sản',42],['Số lượng theo sổ',10],['Đã thấy',9],['Còn thiếu',9],['Vị trí theo sổ',16],['Đã thấy ở',20],['Ngày bắt đầu sử dụng',13],['Nguyên giá',14],['Phản hồi của đơn vị (đang ở đâu / tình trạng)',42]],
+      dong:ds.map(a=>{ const tt=xmThayDuoc(a); return [a.stt,a.ma||'',a.ten,a.sl,tt,a.sl-tt,a.vt0||'',tt?viTriThucTe(a):'',a.ngay?dmy(a.ngay):'',a.gia||'',(S.xm[a.stt]||{}).phanhoi||'']; })}; });
+  await xuatNhieuBang(`Tai-san-that-lac-gui-dau-moi-${nay.getFullYear()}${p(nay.getMonth()+1)}${p(nay.getDate())}`,bang,'Danh sách tài sản thất lạc gửi đầu mối');
+  toast(`Đã tải Excel: ${g.length} phòng ban, ${g.reduce((s,[,ds])=>s+ds.length,0)} tài sản`);
+}
 let xuatUnit='all';
 function exportRows(){ return ASSETS.filter(a=>xuatUnit==='all'||a.unit===xuatUnit).sort((a,b)=>a.stt-b.stt); }
 function cellE(a){ const r=res(a); const s=S.rows[a.stt]; return r==='chua'?'':(r==='hoso'?a.sl:(s.tt??0)); }
@@ -3257,8 +3469,8 @@ function viewTS(key){
   <section class="tsx">
     <div class="tsx-qr">${qrSvg(KIEMKE_QR.payload(a.key),116)}<small>Mã QR trên tem</small></div>
     <div class="tsx-in">
-      <div class="tsx-dau"><div class="tsx-k">Mã TSCĐ <b class="mono">${esc(a.ma||'không mã')}</b> · STT ${a.stt}</div>
-      <h1>${esc(a.ten)}</h1></div>
+      <div class="tsx-dau"><div class="tsx-dau-t"><div class="tsx-k">Mã TSCĐ <b class="mono">${esc(a.ma||'không mã')}</b> · STT ${a.stt}</div>
+      <h1>${esc(a.ten)}</h1></div>${typeof tsAnhHTML==='function'?tsAnhHTML(a):''}</div>
       <dl class="tsx-dl">
         <div><dt>Đơn vị</dt><dd>${esc(u.ten)}</dd></div>
         <div><dt>Vị trí</dt><dd>${esc(ppCua(a)?viTriThucTe(a):(n||'Chưa có vị trí'))}${a.vt0&&n&&n!==a.vt0?` <span class="tag warn">sổ ghi ${esc(a.vt0)}</span>`:''}</dd></div>
@@ -3281,6 +3493,7 @@ function viewTS(key){
     <a class="btn" href="#phong-${rs}" data-act="goto" data-q="${esc(a.ma||'')}">${ic('MapPin')}Mở ${n?'phòng '+esc(n):'nhóm Chưa có vị trí'}</a>
     <a class="btn" href="#dv-${a.unit}" data-act="goto" data-q="${esc(a.ma||'')}">${ic('Users')}Mở sheet ${esc(u.sheet)}</a>
   </div></div>`;
+  if(window.anhVeBia) anhVeBia(app.querySelector('.tsx-dau'));   // ảnh đầu tiên cạnh tên (anh.js): lấy đường dẫn có hạn
 }
 
 const SOQR=Object.assign({dang:{},xoa:{},sang:{}},window.KIEMKE_SO_QR||{});   // sổ mã QR: mã đang dùng {khoá: ngày cấp}, mã của tài sản đã xoá khỏi BBKK, sang {mã cũ: mã mới}
@@ -3356,7 +3569,7 @@ function setMod(m){
 function currentList(){ return V.type==='unit'?BY_UNIT[V.id]:V.type==='room'?roomAssets(V.id):V.type==='kq'?(ui.tt?ASSETS.filter(ttKhop):ASSETS.filter(a=>res(a)!=='chua')):null; }
 // trang Kết quả mở từ biểu đồ "Tình trạng & trạng thái sử dụng" (bieu-do.js): mọi tài sản có đúng tình trạng / trạng thái đó, giữ bộ lọc tòa / tầng / đơn vị
 function ttKhop(a){ const t=ui.tt, s=S.rows[a.stt]||{}; if(!t) return true; const v=t.k==='cond'?(s.cond||a.cond0||''):(s.sd||''); return v===t.v&&(!window.chKhop||chKhop(a,t)); }
-function render(){ if(V.type!=='ov') killCharts(); if(MODE==='connecting'||(MODE==='shared'&&!READY)){ app.innerHTML=`<div class="empty" style="margin-top:40px">Đang tải kết quả kiểm kê chung…</div>`; return; } if(V.type==='unit') viewUnit(V.id); else if(V.type==='room') viewRoom(V.id); else if(V.type==='xm') viewXM(); else if(V.type==='xuat') viewXuat(); else if(V.type==='log') viewLog(); else if(V.type==='units') viewUnits(); else if(V.type==='rooms') viewRooms(); else if(V.type==='hub') viewHub(); else if(V.type==='qr') viewQR(); else if(V.type==='ts') viewTS(V.id); else if(V.type==='nhapso') viewNhapSo(); else if(V.type==='lylich') viewLyLich(V.id); else if(V.type==='khauhao') viewKhauHao(); else if(V.type==='daumoi') viewDauMoi(); else if(V.type==='danhba') viewDanhBa(); else if(V.type==='anh') viewAnhTS(); else if(V.type==='tsm') viewTaiSanMoi(); else if(V.type==='quanly') viewQuanLy(); else if(V.type==='kq') viewKQ(); else if(V.type==='th') viewTongHop(); else viewOverview(); dinhGan(); if(typeof khoAnhBao==='function') khoAnhBao(); if(typeof gsBao==='function') gsBao(); }
+function render(){ if(V.type!=='ov') killCharts(); if(MODE==='connecting'||(MODE==='shared'&&!READY)){ app.innerHTML=`<div class="empty" style="margin-top:40px">Đang tải kết quả kiểm kê chung…</div>`; return; } if(V.type==='unit') viewUnit(V.id); else if(V.type==='room') viewRoom(V.id); else if(V.type==='xm') viewXM(); else if(V.type==='xuat') viewXuat(); else if(V.type==='log') viewLog(); else if(V.type==='units') viewUnits(); else if(V.type==='rooms') viewRooms(); else if(V.type==='hub') viewHub(); else if(V.type==='qr') viewQR(); else if(V.type==='ts') viewTS(V.id); else if(V.type==='nhapso') viewNhapSo(); else if(V.type==='lylich') viewLyLich(V.id); else if(V.type==='khauhao') viewKhauHao(); else if(V.type==='daumoi') viewDauMoi(); else if(V.type==='danhba') viewDanhBa(); else if(V.type==='anh') viewAnhTS(); else if(V.type==='tsm') viewTaiSanMoi(); else if(V.type==='quanly') viewQuanLy(); else if(V.type==='kq') viewKQ(); else if(V.type==='th') viewTongHop(); else viewOverview(); dinhGan(); if(typeof khoAnhBao==='function') khoAnhBao(); if(typeof gsBao==='function') gsBao(); choBaoVe(); }
 /* Thanh tiến độ dính (người dùng chọn 17/11/2026): trang phòng / phòng ban — khi khung "Tiến độ kiểm" (#prog) đã cuộn khuất dưới đầu
    trang, thanh mảnh #dinh (nằm trong <header>, đặt tuyệt đối nên không làm giật nội dung) hiện "tên · x/y · % · còn N"; bấm để lên đầu. */
 const DINH={io:null,ten:''};
@@ -3431,7 +3644,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.sel!=null){ OV.sel=b.dataset.sel; if(V.type==='rooms') render(); else location.hash='vi-tri'; return; }
   if(b.dataset.bld){ OV.bld=b.dataset.bld; render(); return; }
   if(b.dataset.ust){ OV.ust=b.dataset.ust; render(); return; }
-  if(b.dataset.filter){ ui.filter=b.dataset.filter; ui.bulkArm=false; render(); return; }
+  if(b.dataset.filter){ ui.filter=b.dataset.filter; render(); return; }
   const act=b.dataset.act; const row=b.closest('[data-stt]'); const stt=row?+row.dataset.stt:null; const a=stt?BY_STT[stt]:null;
   if(act==='thxlsx'){ thXlsx(b); return; }
   if(act==='pbanmo'){ const s=b.closest('.pban'), mo=s.classList.toggle('mo'); b.setAttribute('aria-expanded',String(mo)); return; }
@@ -3463,6 +3676,7 @@ app.addEventListener('click',e=>{
   if(act==='reset'){ if(MODE!=='local') return; S=blank(); LOGCTX={bulk:true,title:'Xoá dữ liệu mẫu'}; save(); refreshRooms(); route(); toast('Đã xoá dữ liệu mẫu'); return; }
   if(act==='more'){ ui.open[stt]=!ui.open[stt]; refreshRow(stt); return; }
   if(act==='xt'&&a){ moMoRong(a); return; }   // nút ⋯: mã QR + ảnh của tài sản (anh.js)
+  if(act==='tsanh'&&a){ tsAnhXem(a); return; }   // trang một tài sản: bấm ảnh đầu tiên → xem mọi ảnh toàn màn hình
   if(['du','nf','hoso','inc','dec','clr','here'].includes(act)) snap([stt]);
   if(act==='du'){ const r=touch(stt); r.tt=a.sl; r.nf=false; if(r.phong==null) r.phong=a.vt0; if(!r.cond) r.cond='tot'; }
   if(act==='nf'){ const r=touch(stt); if(r.nf){ r.nf=false; r.tt=null; delete S.xm[stt]; save(); refreshRow(stt); flashRes(stt); return; }
@@ -3517,9 +3731,14 @@ app.addEventListener('click',e=>{
     toast('Bấm Hoàn tác nếu ghi nhầm',true); return;
   }
   if(act==='reload'){ location.reload(); return; }
+  if(act==='choguilai'){ toast('Đang thử gửi lại…'); choGuiLai().then(()=>{ if(MANG) toast('Vẫn chưa có mạng — thay đổi vẫn được giữ trên máy này'); }); return; }
+  if(act==='xdxem'){ try{ localStorage.removeItem(KEY+'.xungDot.'+choUid()); }catch(e){} document.getElementById('xdBao')?.remove(); toast('Đã ẩn thông báo (vẫn xem lại được ở Lịch sử)'); return; }
   if(act==='dunhanh'){ if(duNhanhDuoc()) duNhanhMo(b.dataset.k); return; }   // "Đủ tất cả": thẻ đơn vị / thẻ phòng / đầu nhóm / thanh công cụ
   if(act==='dubo'){ if(duNhanhDuoc()) duBo(b.dataset.k); return; }   // "Bỏ đủ nhanh" (luôn sẵn)
   if(act==='ttbo'){ ui.tt=null; render(); return; }   // trang Kết quả: bỏ lọc tình trạng mở từ biểu đồ
+  if(act==='xmthu'){ xmThuMo(b.dataset.u,b); return; }   // Tài sản thất lạc: soạn thư gửi đầu mối một phòng ban
+  if(act==='xmxlsx'){ xmXlsx(); return; }
+  if(act==='bbpdf'){ if(V.type==='unit'&&window.taiBienBan) taiBienBan(V.id); return; }   // biên bản kiểm kê của sheet (PDF, bien-ban.js)   // Tài sản thất lạc: Excel mỗi phòng ban một sheet
   if(act==='xlsx'){
     if(!window.xuatExcelKeToan){ toast('Chưa tải được chức năng xuất Excel'); return; }
     const kq={}; ASSETS.forEach(a=>kq[a.key]=ketQuaKeToan(a));
@@ -3595,7 +3814,7 @@ app.addEventListener('input',e=>{
   if(t.id==='thq'){ TH.q=t.value; clearTimeout(app._th); app._th=setTimeout(()=>{ const d=document.getElementById('thDs'); if(d) d.innerHTML=thDanhSach(); },200); }
   if(t.id==='llq'){ LL.q=t.value; clearTimeout(app._ll); app._ll=setTimeout(llResDraw,150); }
   if(t.id==='lq'){ LV.q=t.value; clearTimeout(app._l); app._l=setTimeout(logDraw,200); }
-  if(t.id==='q'){ ui.q=t.value; ui.bulkArm=false; clearTimeout(app._q); app._q=setTimeout(()=>refocusAfter('q',()=>{ const l=currentList(); document.getElementById('rows').innerHTML=l.length?listBody(l,V.type==='unit'?'room':'unit'):''; refreshRow(-1); }),200); }
+  if(t.id==='q'){ ui.q=t.value; clearTimeout(app._q); app._q=setTimeout(()=>refocusAfter('q',()=>{ const l=currentList(); document.getElementById('rows').innerHTML=l.length?listBody(l,V.type==='unit'?'room':'unit'):''; refreshRow(-1); }),200); }
   if(t.id==='gq'){ OV.gq=t.value; clearTimeout(app._g); app._g=setTimeout(()=>document.getElementById('gres').innerHTML=ovSearchHTML(),200); }
   if(t.id==='uq'){ OV.uq=t.value; clearTimeout(app._u); app._u=setTimeout(()=>document.getElementById('ugrid').innerHTML=unitsGridHTML(),150); }
   if(t.id==='rq'){ OV.rq=t.value; clearTimeout(app._r); app._r=setTimeout(()=>document.getElementById('roomgrid').innerHTML=ovRoomsHTML(),150); }

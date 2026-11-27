@@ -31,15 +31,20 @@ Trang Quản lý tài sản (Phòng Hành chính) gồm 2 phần, chọn ở tra
 | Quét tem để kiểm | Bấm **Quét mã**, đưa tem vào camera → trang mở thẳng tài sản đó để bấm Đủ / Không thấy |
 | Đứng trong phòng quét liên tục | Trang phòng → **Quét liên tục ở phòng này**: quét tem nào ghi Đủ tem đó; tài sản phòng khác, số lượng > 1 thì hỏi trước; mỗi món có Hoàn tác |
 | Tài sản bấm "Không thấy" (hoặc đếm thiếu) nay đã tìm thấy | **Kiểm kê → Tài sản thất lạc** → **Đã tìm thấy…**: chọn tổng số đã tìm thấy, phòng, phòng ban → **Ghi nhận**; tài sản tự về đúng phòng, phòng ban (thấy đủ tính Đủ, thấy một phần tính Thiếu) |
+| In biên bản kiểm kê của một đơn vị để ký | Trang sheet của đơn vị → khung **Kết thúc buổi kiểm kê** → **Tải biên bản (PDF)** (điền trước ở **Thành phần buổi kiểm kê**: ngày kiểm, kế toán, cán bộ có mặt, đại diện) |
+| Chỉnh mức báo cảnh báo hoạt động (quản trị) | **Lịch sử → Cảnh báo → Chỉnh ngưỡng cảnh báo**: số mục xoá, số mục đổi một lần, số lần xuất / tải, khung giờ lạ; **Trả về mặc định** |
+| Hỏi đầu mối về tài sản chưa tìm thấy | **Kiểm kê → Tài sản thất lạc → Gửi danh sách cho đầu mối**: mỗi phòng ban bấm **Soạn thư** → sao chép email, tiêu đề, nội dung thư dán vào email / Zalo; hoặc **Tải Excel** (mỗi phòng ban một sheet, có cột để đơn vị ghi phản hồi) |
 | Có người báo cả đơn vị / cả phòng / một nhóm đã đủ | Nút **Đủ tất cả còn lại (N)** trên thẻ đơn vị, thẻ phòng; trong trang phòng / sheet có thêm **Đủ cả nhóm (N)** ở đầu mỗi nhóm → ghi người báo đủ (không bắt buộc) → **Đánh dấu đủ**. Chỉ đánh dấu món chưa kiểm đã có phòng. Muốn trả lại: nút **Bỏ đủ nhanh** (luôn sẵn) |
 | Xem tiến độ bằng biểu đồ, báo cáo lãnh đạo | **Bảng tổng quan → Biểu đồ tiến độ**: đổi thước đo (số dòng / số cái / nguyên giá), bấm thanh tòa để xem từng tầng, bấm thanh đơn vị để lọc; tiến độ theo ngày + dự kiến ngày xong; tình trạng, trạng thái sử dụng; **Tải ảnh** từng biểu đồ, **Tải Excel số liệu** |
 | Xếp kết quả tìm theo tên hoặc STT | Ô **Sắp xếp** cạnh ô tìm ở mọi trang: Tên A → Z, Z → A, STT tăng / giảm dần (gõ đúng STT thì tài sản đó luôn đứng đầu; Lịch sử xếp theo thời gian) |
 | Một dòng tài sản nằm rải ở nhiều phòng (vd. 3 ghế: 2 ở 101 Alpha, 1 ở 205 Gamma) | Đứng ở phòng 205 Gamma → **Thấy đồ của nơi khác ở đây?** → tìm tài sản → **Một phần ở đây…**; hoặc trang tài sản → **Phân bổ theo phòng**; hoặc **Đã tìm thấy…** → **Thêm phòng**. Phòng nhiều cái nhất là phòng chính (tính tiến độ), phòng kia ghi kèm |
 | Ghi tài sản cất kho, cho mượn, chờ thanh lý, đã bàn giao… | Dòng tài sản → **Chi tiết, ghi chú** → ô **Trạng thái sử dụng** (tách riêng với Tình trạng hư hỏng) |
+| Mạng chập chờn, mất mạng khi đang kiểm | Cứ kiểm tiếp: thay đổi được giữ trên máy (tải lại trang cũng không mất), có mạng thì tự gửi; nếu trong lúc đó người khác đã sửa cùng tài sản, app giữ bản của họ và báo danh sách để bạn xem lại |
 | Biết khi Supabase bị tạm dừng | GitHub tự đọc thử mỗi sáng 8h; không đọc được thì gửi mail báo (tới email nhận thông báo của tài khoản GitHub) |
 | Gom tài sản hết khấu hao đi thanh lý | **Chung → Khấu hao**: chọn số năm khấu hao (đang tạm tính), xem tài sản đã hết và sắp hết trong 12 tháng tới, **Tải Excel danh sách** |
 | Xem mã QR, thêm ảnh cho một tài sản | Bấm nút **⋯** trên dòng tài sản: mã QR (In tem, Mở trang tài sản) và ảnh (tối đa 5 ảnh, **Thêm ảnh** / **Chụp ảnh**); bấm ảnh để xem toàn màn hình, vuốt hoặc bấm mũi tên sang ảnh khác, tải về, chia sẻ. Cần bật đăng nhập; quyền Tra cứu chỉ xem |
 | Cán bộ mua sắm, giảng viên tạo tài sản vừa mua (kèm ảnh) | Quản trị cấp quyền **Tạo tài sản mới** và đặt **Nhóm (Tạo bởi)** ở Chung → Quản lý; người đó vào **Chung → Tài sản mới** → **Tạo tài sản mới** → thêm ảnh. Chỉ sửa được tài sản do mình tạo; khi file BBKK có Mã TSCĐ trùng thì tự **Đã vào sổ**, ảnh hiện ở tài sản trong sổ; chưa vào sổ thì xuất ở sheet "Tài sản phát sinh" (cột Nguồn) |
+| Nhận ra tài sản bằng ảnh | Trang một tài sản hiện ảnh đầu tiên cạnh tên (bấm để xem mọi ảnh); chưa có ảnh thì bấm **Thêm ảnh** ngay đó |
 | Xem, quản lý ảnh của mọi tài sản | **Chung → Ảnh tài sản**: tài sản có ảnh (ảnh mới nhất trước hoặc theo phòng), danh sách **Chưa có ảnh** xếp theo phòng để đi chụp lần lượt, tìm theo STT / mã / tên / phòng; **Thêm, xoá ảnh** mở đúng hộp ⋯ (cần bật đăng nhập) |
 | Chuyển tài sản sang phòng ban khác (vd. tài sản Phòng Hành chính đang gộp) | Dòng tài sản → ô **Phòng ban** (dưới ô Phòng thực tế): chọn phòng ban mới, tài sản sang trang của phòng ban đó; file cho kế toán ghi "Phân bổ về: …" |
 | Xem toàn bộ tài sản gom theo kết quả, tòa, phòng, bộ môn | **Bảng tổng quan** → ô Tổng số dòng tài sản → **Xem →** (Tổng hợp toàn bộ tài sản, có **Tải Excel**) |
@@ -148,7 +153,7 @@ Trợ lý đã được dặn: chạy `npm test` sau mỗi thay đổi, hỏi b�
 | `npm test` | Kiểm tra toàn bộ: đọc Excel, soát dữ liệu, chạy thử xuất file kế toán |
 | `npm run dev` | Xem thử ở http://localhost:3000 (sửa code thì chạy lại) |
 | `npm run kiem-tra-web` | Sau khi đẩy lên: kiểm tra trang trên Vercel |
-| `npm run sao-luu` | Sao lưu kết quả kiểm kê về thư mục `sao-luu/` (không lên GitHub) |
+| `npm run sao-luu` | Sao lưu kết quả kiểm kê, Danh bạ và tệp ảnh tài sản về thư mục `sao-luu/` (không lên GitHub; lần sau chỉ tải ảnh mới) |
 
 Đẩy thay đổi code lên (Vercel tự triển khai lại):
 ```bash

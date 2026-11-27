@@ -51,6 +51,8 @@
   qua `save()` nên có lịch sử (`logAnhLines`). Tệp ảnh qua `DN.api.anh` (`tai`, `url` đường dẫn có hạn, `xoa`) — có ở cả `sbCong()`
   và đăng nhập giả. Chỉ dùng ảnh khi `DN.cai && DN.toi`; tải lên / xoá khi `DN.duocKiemKe() && !READONLY`. Ảnh luôn thu nhỏ trong
   trình duyệt trước khi tải lên. `toast()` là popover nên nổi trên cả hộp thoại đang mở.
+  Trang một tài sản: `tsAnhHTML(a)` (anh.js) vẽ ảnh đầu tiên `.tsx-anh` trong `.tsx-dau` (nút `data-act="tsanh"` → `tsAnhXem(a)`; chưa có ảnh
+  `.tsx-anh0` `data-act="xt"`), `viewTS` gọi `anhVeBia()` lấy đường dẫn có hạn; đóng hộp ⋯ khi đang ở `#ts-` thì vẽ lại cả trang, con trỏ về nút.
   Trang Chung › Ảnh tài sản (`viewAnhTS`, trạng thái `AV = {q, dv, loc: co|chua, xep: moi|phong, lim}`): thẻ `.at-the` (ảnh bìa = ảnh
   nhỏ đầu tiên, lấy đường dẫn có hạn một lần cho mọi thẻ đang hiện — `avAnhNho`), dòng `.at-chua` cho tài sản chưa có ảnh; nút
   `data-at="mo"` gọi `moMoRong(a)` — KHÔNG viết đường tải lên / xoá thứ hai. Gõ tìm chỉ vẽ lại `#avKq` (`avVe`) để giữ con trỏ. Đóng
@@ -112,6 +114,15 @@
   `xmPending()`. Khung "Đã tìm thấy" `xmThayHTML()` mở bằng nút `data-act="xmthay"` hoặc chọn "Đã tìm thấy" ở ô Kết quả; `xmghi` (snap →
   `touch` → `ppGhi`, `dv`, `S.xm.kq='thay'`, `truoc` → `save()`, Hoàn tác), `xmhuy`. Ô phòng ban dùng `dvOpts(a, chọn)` (chung với `dvField`).
   Đổi kết quả từ "Đã tìm thấy": thấy một phần → giữ số (kết quả cho phần thiếu); thấy đủ → trả về `truoc`, bỏ `pp`.
+- Biên bản kiểm kê PDF (`bien-ban.js`, nạp sau `ma-qr.js`): `taiBienBan(mã đơn vị)` dùng `temLoad('jspdf')`, `temFontB64()` (phông Be Vietnam Pro
+  của phần in tem), tự vẽ bảng (`bang(cot, dong)`, sang trang thì vẽ lại hàng tiêu đề), chân trang "Trang x/y". Nút `data-act="bbpdf"` trong `endHTML`.
+  Số liệu dùng `res`, `count`, `ketQuaKeToan`, `viTriThucTe` — sửa cách tính ở đó thì biên bản tự theo.
+- Ngưỡng cảnh báo (giam-sat.js): `GS_MAC_DINH` mặc định, `GS_NGUONG` đang dùng (`gsDatNguong`, `gsNguongHop` kiểm giới hạn `NG_O`); khung `nguongHTML()`
+  trong thẻ Cảnh báo, lưu `gsLuuNguong()` → `DB.doc('cb/nguong')` + localStorage `KEY+'.gsNguong'`, đọc lại trong `gsTai` (`taiNguong`).
+- Gửi danh sách thất lạc cho đầu mối (`viewXM` › `xmGuiHTML()`, khung `details.xg`): nhóm `xmTheoDv()` (tài sản `xmCho` theo phòng ban), thư
+  `xmThu(u, ds)` / tiêu đề `xmTieuDe` / lời gọi `xmGoi` (đầu mối → đại diện buổi kiểm → chức danh); hộp `<dialog id="xgDlg">` (`xmThuMo`, nút
+  `data-xg` email / tieu / than / dong → `xmThuBam`: `navigator.clipboard`, không được thì bôi đen ô thư); Excel `xmXlsx()` → `xuatNhieuBang`
+  (export.js, bảng có `tren` = các dòng trên bảng). Sao chép thư ghi `logEvent` loại `xuat` kèm `keys`.
 - Một tài sản ở nhiều phòng (người dùng chốt 20/11/2026): `S.rows[stt].pp = {phòng khác: số}`, `phong` = phòng chính, `tt` = tổng. Hàm (cạnh
   `roomOf`): `ppCua`, `ppTong`, `ppChinh` (số ở phòng chính, null = chưa kiểm), `ppDs`, `viTriThucTe` (file kế toán, thẻ thất lạc, trang tài
   sản), `ppSoat` (save() gọi cho mọi dòng có `pp`: bỏ dòng sai, Không thấy / hồ sơ thì bỏ `pp`, `tt` ≥ tổng `pp`), `ppGhi(r, ds)` (phòng nhiều
@@ -174,6 +185,14 @@
     điện thoại xếp tên `.tsx-dau` → phần kiểm `.ts-kiem` → thông tin → mã QR nhỏ, không mở sẵn chi tiết.
   - Thanh tiến độ dính `#dinh` (nằm trong `<header>`, đặt tuyệt đối nên không làm giật trang): trang phòng / phòng ban, hiện khi
     `#prog` cuộn khuất (`dinhGan()` sau mỗi lần vẽ, `dinhVe()` khi số đổi trong `refreshRow`); bấm để lên đầu trang.
+- **Lưu chắc khi mạng chập chờn** (người dùng chọn 27/11/2026): `save()` gọi `choDoi(p, cũ, mới)` cho mỗi tài liệu đổi → `choGhi` giữ trong `CHO`
+  (`{p: {j: JSON muốn gửi | null, b: bản máy chủ lúc bắt đầu sửa, t, x}}`, localStorage `KEY+'.choGui.'+uid`, `choLuu()` ghi ngay cuối `save()`) rồi
+  xếp `WR` — trừ tài liệu `x` (đã gặp lỗi mạng / còn từ lần mở trước): để `choGuiLai()` xét. `logPut` cũng giữ dòng lịch sử. `runWrite`: thành
+  công → `choDaGui`; lỗi mạng (`choMatMang`: `e.mang` từ `supabase-db.js` `wrap`, hoặc máy báo mất mạng) → `choChoMang` (`MANG=true`, thử lại
+  15 giây / sự kiện `online`); máy chủ từ chối → `choBo` + `writeFailed`. `choGuiLai()` gom theo mục (`skDuong`: một tài sản = rows + xm + anh),
+  đọc `DB.doc(p).get()`, so `choXet` (`choChuan`: bỏ thứ tự khoá, bỏ `uid`/`tao_boi` máy chủ gắn cho `moi`): `xong` / `gui` / `xd` → `xd` thì
+  `choApDung` bản máy chủ cho cả mục + `xdGhiNhan` (lịch sử "Không gửi …", danh sách localStorage `KEY+'.xungDot.'+uid`). `listen` gặp tài liệu
+  đang chờ thì để `choGuiLai` xét (không tự ghi đè). Thanh `#choBao` / `#xdBao`: `choBaoVe()` (gọi cuối `render()` và khi trạng thái đổi).
 - Chèn chữ do người dùng nhập vào HTML luôn qua `esc()`.
 - Trạng thái kiểm kê nằm trong `S`; sau khi đổi `S` phải gọi `save()` rồi làm mới giao diện (`refreshRow`/`render`).
   Không gọi `save()` trong hàm render.

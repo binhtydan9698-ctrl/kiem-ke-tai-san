@@ -15,8 +15,8 @@
   /* ---------- loại hành động ---------- */
   g.HD = { tao: ['Tạo, thêm', 'CirclePlus'], sua: ['Sửa, ghi kết quả', 'PenLine'], xoa: ['Xoá, bỏ', 'Trash2'], xuat: ['Xuất, tải dữ liệu', 'Download'],
     vao: ['Đăng nhập, đăng xuất', 'LogIn'], qtri: ['Quản trị tài khoản', 'UserCog'] };
-  const QTRI = /thành viên|quyền|Khoá tài khoản|Mở khoá tài khoản|mật khẩu|mã 6 số|xác thực 2 bước|khoá dữ liệu|chức danh|nhóm tài khoản|mọi thiết bị/i;
-  const NHAY_CAM = /Đổi quyền|Khoá tài khoản|Mở khoá tài khoản|Đặt lại mật khẩu|Miễn mã 6 số|Sao chép khoá|Tắt xác thực 2 bước|Thêm thành viên|Xoá khỏi danh bạ/i;
+  const QTRI = /thành viên|ngưỡng cảnh báo|quyền|Khoá tài khoản|Mở khoá tài khoản|mật khẩu|mã 6 số|xác thực 2 bước|khoá dữ liệu|chức danh|nhóm tài khoản|mọi thiết bị/i;
+  const NHAY_CAM = /Đổi ngưỡng cảnh báo|Đổi quyền|Khoá tài khoản|Mở khoá tài khoản|Đặt lại mật khẩu|Miễn mã 6 số|Sao chép khoá|Tắt xác thực 2 bước|Thêm thành viên|Xoá khỏi danh bạ/i;
   // số mục bị xoá / bỏ trong một dòng lịch sử (kể cả dòng gộp nhiều tài sản: "mã · tên: câu 1; câu 2")
   function soXoa(lines) {
     let n = 0;
@@ -42,7 +42,24 @@
     'nhay-cam': ['Thao tác nhạy cảm', 'ShieldAlert', 'cao'], xuat: ['Xuất, tải dữ liệu nhiều', 'Download', 'vua'],
     'gio-la': ['Thao tác giờ lạ (22:00–6:00)', 'Moon', 'vua'], 'thiet-bi': ['Thiết bị lạ', 'MonitorSmartphone', 'cao'],
   };
-  g.GS_NGUONG = { xoaMuc: 5, xoaLan: 3, xoaPhut: 10, hangLoat: 30, xuatLan: 5, xuatPhut: 60, dem: [22, 6] };
+  // ngưỡng mặc định (người dùng chốt 18/11/2026); từ 27/11/2026 quản trị chỉnh được trên trang (thẻ Cảnh báo › Chỉnh ngưỡng cảnh báo),
+  // lưu chung ở col 'cb' tài liệu 'nguong' (chỉ quản trị đọc / ghi — máy chủ chặn), mỗi lần đổi có lịch sử + cảnh báo nhạy cảm cho quản trị khác
+  g.GS_MAC_DINH = { xoaMuc: 5, xoaLan: 3, xoaPhut: 10, hangLoat: 30, xuatLan: 5, xuatPhut: 60, dem: [22, 6] };
+  g.GS_NGUONG = JSON.parse(JSON.stringify(g.GS_MAC_DINH));
+  // [khoá, nhỏ nhất, lớn nhất, tên] — kiểm tra ngưỡng nhập trên trang / đọc từ máy chủ
+  const NG_O = [['xoaMuc', 1, 500, 'số mục bị xoá'], ['xoaLan', 2, 50, 'số lần xoá'], ['xoaPhut', 1, 240, 'phút giữa 2 lần xoá'], ['hangLoat', 2, 5000, 'số mục một lần đổi'],
+    ['xuatLan', 2, 100, 'số lần xuất / tải'], ['xuatPhut', 5, 1440, 'phút xét xuất / tải'], ['dem0', 0, 23, 'giờ bắt đầu'], ['dem1', 0, 23, 'giờ kết thúc']];
+  g.gsNguongHop = function (o) {   // → {n: ngưỡng} hoặc {loi}
+    const n = {}, v = Object.assign({}, o, o && Array.isArray(o.dem) ? { dem0: o.dem[0], dem1: o.dem[1] } : {});
+    for (const [k, min, max, ten] of NG_O) { const x = Number(v[k]); if (!Number.isInteger(x) || x < min || x > max) return { loi: `Ô “${ten}” phải là số nguyên từ ${min} đến ${max}` }; n[k] = x; }
+    if (n.dem0 === n.dem1) return { loi: 'Giờ bắt đầu và giờ kết thúc của “giờ lạ” phải khác nhau' };
+    n.dem = [n.dem0, n.dem1]; delete n.dem0; delete n.dem1; return { n };
+  };
+  const gio2 = h => String(h).padStart(2, '0') + ':00';
+  const laDem = (h, N) => N.dem[0] > N.dem[1] ? (h >= N.dem[0] || h < N.dem[1]) : (h >= N.dem[0] && h < N.dem[1]);   // qua đêm (22 → 6) hoặc trong ngày
+  const tenGioLa = () => { g.GS_LOAI['gio-la'][0] = `Thao tác giờ lạ (${gio2(g.GS_NGUONG.dem[0])}–${gio2(g.GS_NGUONG.dem[1])})`; };
+  tenGioLa();
+  g.gsDatNguong = n => { Object.assign(g.GS_NGUONG, n, { dem: n.dem.slice() }); tenGioLa(); };
   const AI = e => e.uid || ('ten:' + (e.by || ''));
   const LUC = e => +(e.ts || e.t0 || e.t) || 0;
   function cum(l, gap) {   // gom các dòng liên tiếp cách nhau không quá gap
@@ -72,7 +89,7 @@
       cum(l.filter(e => e.de), 60 * 60000).forEach(c => them('ghi-de', c, `Sửa kết quả kiểm người khác đã ghi ${c.length} lần (người ghi trước: ${[...new Set(c.map(e => e.de))].join(', ')})`));
       l.filter(e => e.nc).forEach(e => them('nhay-cam', [e], (e.title || '') + ((e.lines || []).length ? ' — ' + e.lines.join('; ') : '')));
       truot(l.filter(e => (e.hd || '') === 'xuat'), N.xuatPhut * 60000, N.xuatLan).forEach(c => them('xuat', c, `${c.length} lần xuất / tải dữ liệu trong khoảng ${N.xuatPhut} phút`));
-      const dem = l.filter(e => { const h = gioCua(LUC(e)); return h >= N.dem[0] || h < N.dem[1]; }), theoDem = new Map();
+      const dem = l.filter(e => laDem(gioCua(LUC(e)), N)), theoDem = new Map();
       dem.forEach(e => { const d = new Date(LUC(e) - 6 * 3600e3).toDateString(); if (!theoDem.has(d)) theoDem.set(d, []); theoDem.get(d).push(e); });
       theoDem.forEach(c => them('gio-la', c, `${c.length} thao tác lúc ${hh(LUC(c[0]))}${c.length > 1 ? '–' + hh(LUC(c[c.length - 1])) : ''}`));
       l.filter(e => e.tbmoi).forEach(e => them('thiet-bi', [e], `Thiết bị / trình duyệt chưa từng dùng: ${e.tb || 'không rõ'}${e.ip ? ' · IP ' + e.ip : ''}`));
@@ -85,7 +102,7 @@
   const idMoc = t => Math.floor(t).toString(36).padStart(9, '0');   // id lịch sử bắt đầu bằng thời gian (cơ số 36)
   g.gsIdMoc = idMoc;
   const laQT = () => !!(g.DN && DN.cai && DN.toi && DN.laQuanTri());
-  g.GS = { logs: new Map(), tai: false, dang: false, cb: [], xem: { ids: [] }, xemTai: false, luc: 0, loi: '' };
+  g.GS = { logs: new Map(), tai: false, dang: false, cb: [], xem: { ids: [] }, xemTai: false, luc: 0, loi: '', ngTai: false, ng: null, ngMo: false };
   const xemId = () => 'xem-' + ((DN.toi && DN.toi.uid) || 'toi');
   async function taiXem() {
     GS.xemTai = true;
@@ -113,6 +130,7 @@
       LOGMINE.forEach(e => { if (e.id >= moc) GS.logs.set(e.id, e); });
       for (const id of [...GS.logs.keys()]) if (id < moc) GS.logs.delete(id);
       if (!GS.xemTai) await taiXem();
+      if (!GS.ngTai) await taiNguong();
       tinh(); GS.loi = '';
     } catch (e) { GS.loi = 'Chưa tải được dữ liệu cảnh báo (kiểm tra mạng).'; }
     GS.luc = Date.now(); GS.tai = true; GS.dang = false; capNhat();
@@ -150,6 +168,7 @@
     if (v === 'mocb') { LV.tab = 'cb'; if (V.type === 'log') render(); return; }   // link #lich-su tự chuyển trang
     if (v === 'tab') { LV.tab = b.dataset.v; render(); return; }
     if (v === 'xem') { g.gsXem([b.dataset.id]); render(); return; }
+    if (v === 'ngmd') { g.gsLuuNguong(JSON.parse(JSON.stringify(g.GS_MAC_DINH))); return; }   // Trả về ngưỡng mặc định
     if (v === 'xemhet') { g.gsXem(g.gsChuaXem().map(c => c.id)); render(); toast('Đã đánh dấu đã xem mọi cảnh báo'); return; }
     if (v === 'loc') {   // xem các thao tác của cảnh báo / của một tài khoản
       LV.tab = 'ds'; LV.tk = b.dataset.uid || ''; LV.tkTen = b.dataset.by || ''; LV.chiDong = b.dataset.ids ? b.dataset.ids.split(',') : null;
@@ -158,6 +177,50 @@
     if (v === 'bochi') { LV.chiDong = null; render(); return; }
   });
   setInterval(() => { if (laQT() && GS.tai && !document.hidden) g.gsTai(); }, 5 * 60000);
+
+  /* ---------- Chỉnh ngưỡng cảnh báo (người dùng chọn 27/11/2026) — chỉ quản trị; dùng chung mọi quản trị (cb/nguong) ---------- */
+  async function taiNguong() {
+    GS.ngTai = true; let d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY + '.gsNguong') || 'null'); } catch (e) { }
+    try { if (logOnline() && DB.doc) { const x = await DB.doc('cb/nguong').get(); if (x) d = x; } } catch (e) { }
+    if (d) { const h = g.gsNguongHop(d); if (h.n) { g.gsDatNguong(h.n); GS.ng = { at: d.at, by: d.by }; } }
+  }
+  const NG_TEN = { xoaMuc: ['Xoá nhiều', 'mục'], xoaLan: ['Xoá liên tục', 'lần'], xoaPhut: ['Khoảng cách giữa 2 lần xoá', 'phút'], hangLoat: ['Thay đổi hàng loạt', 'mục'],
+    xuatLan: ['Xuất, tải nhiều', 'lần'], xuatPhut: ['Khoảng xét xuất, tải', 'phút'] };
+  function nguongHTML() {
+    const N = g.GS_NGUONG, M = g.GS_MAC_DINH, khac = JSON.stringify(N) !== JSON.stringify(M);
+    const o = (k, v, min, max, nhan) => `<input class="in gs-ng-o" type="number" inputmode="numeric" id="gsn-${k}" name="${k}" value="${v}" min="${min}" max="${max}" step="1" aria-label="${esc(nhan)}">`;
+    return `<details class="panel gs-ng" id="gsNgK"${GS.ngMo ? ' open' : ''}><summary><b>Chỉnh ngưỡng cảnh báo</b> <span class="muted">${khac ? 'đang dùng ngưỡng riêng' : 'đang dùng ngưỡng mặc định'}${GS.ng && GS.ng.by ? ` · đổi lần cuối: ${esc(GS.ng.by)}${GS.ng.at ? ', ' + ddmmyy(GS.ng.at) : ''}` : ''}</span></summary>
+      <form id="gsNg" class="gs-ng-f" novalidate>
+        <p><b>Xoá nhiều, xoá liên tục</b>: xoá từ ${o('xoaMuc', N.xoaMuc, 1, 500, 'Xoá nhiều: số mục')} mục trở lên, hoặc từ ${o('xoaLan', N.xoaLan, 2, 50, 'Xoá liên tục: số lần')} lần xoá, các lần cách nhau không quá ${o('xoaPhut', N.xoaPhut, 1, 240, 'Số phút giữa 2 lần xoá')} phút</p>
+        <p><b>Thay đổi hàng loạt</b>: một lần đổi từ ${o('hangLoat', N.hangLoat, 2, 5000, 'Thay đổi hàng loạt: số mục một lần đổi')} mục trở lên</p>
+        <p><b>Xuất, tải dữ liệu nhiều</b>: từ ${o('xuatLan', N.xuatLan, 2, 100, 'Xuất, tải nhiều: số lần')} lần trong ${o('xuatPhut', N.xuatPhut, 5, 1440, 'Số phút xét xuất, tải')} phút</p>
+        <p><b>Giờ lạ</b>: thao tác từ ${o('dem0', N.dem[0], 0, 23, 'Giờ lạ: giờ bắt đầu')} giờ đến ${o('dem1', N.dem[1], 0, 23, 'Giờ lạ: giờ kết thúc')} giờ</p>
+        <p class="dn-loi" id="gsNgLoi" role="alert"></p>
+        <div class="gs-b"><button type="submit" class="btn sm pri">${ic('Check')}Lưu ngưỡng</button>${khac ? `<button type="button" class="btn sm" data-gs="ngmd">${ic('RotateCcw')}Trả về mặc định</button>` : ''}</div>
+        <p class="muted gs-ng-g">Mặc định: xoá ≥ ${M.xoaMuc} mục hoặc ≥ ${M.xoaLan} lần cách nhau ≤ ${M.xoaPhut} phút · một lần đổi ≥ ${M.hangLoat} mục · ≥ ${M.xuatLan} lần xuất / tải trong ${M.xuatPhut} phút · giờ lạ ${gio2(M.dem[0])}–${gio2(M.dem[1])}. Ngưỡng dùng chung cho mọi tài khoản quản trị; mỗi lần đổi có lịch sử và báo cho quản trị khác (thao tác nhạy cảm). Cảnh báo không chặn thao tác của ai.</p>
+      </form></details>`;
+  }
+  g.gsLuuNguong = async function (o) {
+    if (!laQT()) return false;
+    const h = g.gsNguongHop(o), loi = document.getElementById('gsNgLoi');
+    if (h.loi) { if (loi) loi.textContent = h.loi; toast(h.loi); return false; }
+    const N = g.GS_NGUONG, n = h.n, L = [];
+    Object.keys(NG_TEN).forEach(k => { if (N[k] !== n[k]) L.push(`${NG_TEN[k][0]}: ${N[k]} → ${n[k]} ${NG_TEN[k][1]}`); });
+    if (N.dem[0] !== n.dem[0] || N.dem[1] !== n.dem[1]) L.push(`Giờ lạ: ${gio2(N.dem[0])}–${gio2(N.dem[1])} → ${gio2(n.dem[0])}–${gio2(n.dem[1])}`);
+    if (!L.length) { toast('Ngưỡng không đổi'); return false; }
+    const d = Object.assign({}, n, { dem: n.dem.slice(), at: Date.now(), by: ME || '' });
+    if (logOnline() && DB.doc) { try { await DB.doc('cb/nguong').set(d); } catch (e) { toast('Chưa lưu được ngưỡng lên máy chủ — kiểm tra mạng rồi thử lại'); return false; } }
+    try { localStorage.setItem(KEY + '.gsNguong', JSON.stringify(d)); } catch (e) { }
+    g.gsDatNguong(n); GS.ng = { at: d.at, by: d.by };
+    logEvent({ kind: 'chung', title: 'Đổi ngưỡng cảnh báo giám sát', lines: L });
+    tinh(); GS.ngMo = true; capNhat();
+    if (V.type === 'log') { render(); document.querySelector('#gsNgK summary')?.focus(); }
+    toast('Đã lưu ngưỡng cảnh báo — cảnh báo đã tính lại theo ngưỡng mới');
+    return true;
+  };
+  document.addEventListener('submit', e => { if (e.target && e.target.id === 'gsNg') { e.preventDefault(); g.gsLuuNguong(Object.fromEntries(new FormData(e.target))); } });
+  document.addEventListener('toggle', e => { if (e.target && e.target.id === 'gsNgK') GS.ngMo = e.target.open; }, true);
 
   /* ---------- khung "Cảnh báo" và "Theo tài khoản" trong trang Lịch sử (quản trị) ---------- */
   const QUYEN_NGAN = { admin: 'Quản trị', kiem: 'Kiểm kê', moi: 'Tạo tài sản mới', xem: 'Tra cứu' };
@@ -176,7 +239,8 @@
           <small class="num">${ddmmyy(c.t0)}${c.t1 - c.t0 > 59000 ? ' – ' + hh(c.t1) : ''} · ${c.ids.length} dòng lịch sử</small>
           <div class="gs-b"><button type="button" class="btn sm" data-gs="loc" data-uid="${esc(c.nguoi.uid)}" data-by="${esc(c.nguoi.by)}" data-ids="${esc(c.ids.join(','))}">${ic('ListFilter')}Xem các thao tác</button>${moi ? `<button type="button" class="btn sm" data-gs="xem" data-id="${esc(c.id)}">${ic('Check')}Đã xem</button>` : ''}</div></div></li>`; };
     return `<div class="ch-note">${ic('Info')}<div>Cảnh báo chỉ để bạn nắm tình hình, <b>không chặn thao tác</b> của ai. Xét lịch sử <b>7 ngày gần nhất</b> của mọi tài khoản trừ chính bạn; tự cập nhật 5 phút một lần.
-      Luật: xoá ≥ ${N.xoaMuc} mục hoặc ≥ ${N.xoaLan} lần xoá cách nhau ≤ ${N.xoaPhut} phút · một lần đổi ≥ ${N.hangLoat} mục · sửa kết quả người khác đã ghi · đổi quyền, khoá, đặt lại mật khẩu, miễn mã 6 số, sao chép khoá dữ liệu, thêm thành viên, xoá danh bạ · ≥ ${N.xuatLan} lần xuất / tải trong ${N.xuatPhut} phút · thao tác từ ${N.dem[0]}:00 đến ${N.dem[1]}:00 · thiết bị chưa từng dùng.</div></div>
+      Luật: xoá ≥ ${N.xoaMuc} mục hoặc ≥ ${N.xoaLan} lần xoá cách nhau ≤ ${N.xoaPhut} phút · một lần đổi ≥ ${N.hangLoat} mục · sửa kết quả người khác đã ghi · đổi quyền, khoá, đặt lại mật khẩu, miễn mã 6 số, sao chép khoá dữ liệu, thêm thành viên, xoá danh bạ · ≥ ${N.xuatLan} lần xuất / tải trong ${N.xuatPhut} phút · thao tác từ ${gio2(N.dem[0])} đến ${gio2(N.dem[1])} · thiết bị chưa từng dùng.</div></div>
+      ${nguongHTML()}
       ${GS.loi ? `<div class="ch-note warn">${ic('TriangleAlert')}<div>${esc(GS.loi)}</div></div>` : ''}
       <div class="gs-tren"><span><b class="num">${nf.format(chua.length)}</b> chưa xem · ${nf.format(GS.cb.length)} cảnh báo trong 7 ngày</span>${chua.length ? `<button type="button" class="btn sm" data-gs="xemhet">${ic('CheckCheck')}Đã xem tất cả</button>` : ''}</div>
       ${GS.cb.length ? `<ol class="gs-ds">${chua.concat(GS.cb.filter(c => !chua.includes(c))).map(the).join('')}</ol>` : '<div class="empty">Không có cảnh báo nào trong 7 ngày gần nhất.</div>'}`;

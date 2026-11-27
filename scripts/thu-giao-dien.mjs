@@ -22,6 +22,7 @@ const KICH_BAN = [
   { ten: 'ket-qua', mo: 'Bảng tổng quan: nút “Xem →” ở 3 ô đầu, trang Kết quả đã kiểm / Lệch số lượng' },
   { ten: 'that-lac', mo: 'Tài sản thất lạc: “Đã tìm thấy…” chọn số lượng, phòng, phòng ban; thấy một phần tính Thiếu; đếm thiếu tự vào trang' },
   { ten: 'du-nhanh', mo: '“Đủ tất cả” trên thẻ đơn vị / thẻ phòng / đầu mỗi nhóm: hộp xác nhận, người báo đủ, chỉ món chưa kiểm có vị trí, “Bỏ đủ nhanh” luôn sẵn' },
+  { ten: 'mat-mang', mo: 'Lưu chắc khi mạng chập chờn: mất mạng giữ thay đổi trên máy, có mạng tự gửi; người khác đã sửa thì giữ bản của họ và báo rõ (máy chủ giả trong trang)' },
   { ten: 'bieu-do', mo: 'Biểu đồ tiến độ: thước đo, lọc chéo tòa ↔ đơn vị, tòa → tầng, xếp / ẩn / %, theo ngày, tình trạng, người kiểm (quản trị), tải ảnh + Excel' },
   { ten: 'sap-xep', mo: 'Sắp xếp nhanh cạnh ô tìm ở mọi trang: A → Z, Z → A, STT tăng / giảm; STT gõ đúng đứng đầu; xếp trong nhóm; Lịch sử theo thời gian' },
   { ten: 'nhieu-phong', mo: 'Một tài sản ở nhiều phòng: phòng chính tính tiến độ, phòng kia ghi kèm; nhập ở Đã tìm thấy, Một phần ở đây, quét liên tục, Phân bổ theo phòng' },

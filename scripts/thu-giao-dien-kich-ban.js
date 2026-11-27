@@ -674,6 +674,19 @@
     ok(S.anh[a.stt].ds.length === 4 && A.kho.size === 8, 'bấm lần nữa: xoá cả ảnh lớn và ảnh nhỏ');
     d.close(); await W(300);
     ok((app.querySelector('.row .xt-n') || {}).textContent === '4', 'nút ⋯ trên dòng hiện số ảnh của tài sản');
+    // trang một tài sản: ảnh đầu tiên cạnh tên (người dùng chọn 27/11/2026)
+    await until(() => app.querySelector('.tsx-dau .tsx-anh img[src]'));
+    { const t = app.querySelector('.tsx-dau .tsx-anh'); ok(t && t.querySelector('img[src]') && t.querySelector('img').dataset.p === S.anh[a.stt].ds[0].n && t.querySelector('.tsx-anh-n').textContent.trim() === '4' && /Xem 4 ảnh/.test(t.getAttribute('aria-label')),
+      'trang tài sản: ảnh đầu tiên hiện cạnh tên (bản ảnh nhỏ), ghi số ảnh 4, có nhãn đọc màn hình'); }
+    ok(document.activeElement === app.querySelector('.row [data-act="xt"]'), 'đóng hộp ⋯ trên trang tài sản: trang vẽ lại (ảnh mới), con trỏ về nút ⋯');
+    app.querySelector('.tsx-anh').click(); await until(() => document.getElementById('xemAnh') && document.getElementById('xemAnh').open && document.querySelector('#xemAnh .lb-anh'));
+    ok(/1\/4/.test(document.querySelector('#xemAnh .lb-dem').textContent), 'bấm ảnh cạnh tên: xem mọi ảnh toàn màn hình (1/4)');
+    document.querySelector('#xemAnh [data-lb="dong"]').click(); await W(200);
+    { const c0 = BY_UNIT.GD.find(x => x !== a && !x.hoso && !(S.anh[x.stt] || {}).ds); await go('ts-' + c0.key);
+      ok(!!app.querySelector('.tsx-anh0') && !app.querySelector('.tsx-anh img'), 'tài sản chưa có ảnh: ô “Chưa có ảnh · Thêm ảnh” cạnh tên');
+      app.querySelector('.tsx-anh0').click(); await until(() => d.open); ok(d.open && d.querySelector('.xt-dau small').textContent.includes('STT ' + c0.stt), 'bấm “Thêm ảnh”: mở đúng hộp ⋯ của tài sản đó');
+      d.close(); await W(300); }
+    await go('ts-' + a.key);
 
     // Chung › Ảnh tài sản (#anh-tai-san): nơi quản lý toàn bộ ảnh tài sản
     await go('anh-tai-san'); await until(() => app.querySelector('.at-the .at-anh img[src]'));
@@ -714,6 +727,9 @@
     await go('ts-' + a.key); app.querySelector('.row [data-act="xt"]').click();
     await until(() => d.open && d.querySelectorAll('.xt-thumb img').length === 4);
     ok(!d.querySelector('input[data-xt="them"]') && !d.querySelector('[data-xt="xoa"]'), 'quyền Tra cứu: xem được 4 ảnh, không có nút thêm, xoá');
+    { const c1 = BY_UNIT.GD.find(x => x !== a && !x.hoso && !((S.anh[x.stt] || {}).ds || []).length); ok(!!app.querySelector('.tsx-anh img') && !!c1, 'quyền Tra cứu: vẫn thấy ảnh đầu tiên cạnh tên');
+      d.close(); await go('ts-' + c1.key); ok(!app.querySelector('.tsx-anh'), 'quyền Tra cứu, tài sản chưa có ảnh: không hiện ô “Thêm ảnh”');
+      await go('ts-' + a.key); app.querySelector('.row [data-act="xt"]').click(); await until(() => d.open && d.querySelectorAll('.xt-thumb img').length === 4); }
     d.querySelector('[data-xt="xem"]').click(); await until(() => lb.open && lb.querySelector('.lb-anh'));
     ok(lb.open, 'quyền Tra cứu: mở xem ảnh toàn màn hình được');
     lb.close(); d.close();
@@ -963,6 +979,25 @@
     document.querySelector('.ltabs [data-v="cb"]').click(); await W(300);
     document.querySelector(`.gs-cb[data-cb="${cXoa.id}"] [data-gs="xem"]`).click(); await W(300);
     ok(gsChuaXem().length === n0 - 1 && (JSON.parse(localStorage.getItem(KEY + '.cbXem')) || { ids: [] }).ids.includes(cXoa.id), '“Đã xem” một cảnh báo: bớt 1, được lưu lại');
+    // Chỉnh ngưỡng cảnh báo trên trang (người dùng chọn 27/11/2026)
+    { const k = document.getElementById('gsNgK'); ok(k && !k.open && document.getElementById('gsn-hangLoat').value === '30', 'thẻ Cảnh báo: có khung “Chỉnh ngưỡng cảnh báo” (thu gọn), ô đang ghi ngưỡng mặc định');
+      k.open = true; const dien2 = (i, v) => { const o = document.getElementById('gsn-' + i); o.value = v; };
+      dien2('hangLoat', '0'); document.querySelector('#gsNg [type="submit"]').click(); await W(300);
+      ok(/số nguyên từ 2 đến 5000/.test(txt('gsNgLoi')) && GS_NGUONG.hangLoat === 30, 'nhập sai (0 mục): báo rõ ngay dưới khung, không lưu');
+      const bl = GS.cb.filter(c => c.loai === 'hang-loat').length;
+      dien2('hangLoat', '50'); dien2('dem0', '21'); document.querySelector('#gsNg [type="submit"]').click(); await W(500);
+      ok(GS_NGUONG.hangLoat === 50 && GS_NGUONG.dem[0] === 21 && !GS.cb.some(c => c.loai === 'hang-loat' && /Một lần đổi 40 mục/.test(c.chiTiet)) && JSON.parse(localStorage.getItem(KEY + '.gsNguong')).hangLoat === 50,
+        'Lưu ngưỡng (hàng loạt ≥ 50 mục): cảnh báo tính lại ngay — dòng “đổi 40 mục” không còn bị cảnh báo; ngưỡng được lưu lại');
+      ok(LOGMINE[0].kind === 'chung' && LOGMINE[0].title === 'Đổi ngưỡng cảnh báo giám sát' && LOGMINE[0].lines.some(l => /Thay đổi hàng loạt: 30 → 50 mục/.test(l)) && LOGMINE[0].lines.some(l => /Giờ lạ: 22:00–06:00 → 21:00–06:00/.test(l)) && gsPhanLoai(LOGMINE[0]).nc === 1,
+        'lịch sử ghi “Đổi ngưỡng cảnh báo giám sát” (trước → sau), tính là thao tác nhạy cảm (quản trị khác nhận cảnh báo)');
+      ok(document.getElementById('gsNgK').open && GS_LOAI['gio-la'][0] === 'Thao tác giờ lạ (21:00–06:00)' && !!document.querySelector('[data-gs="ngmd"]'), 'khung vẫn mở, tên cảnh báo giờ lạ đổi theo; có nút “Trả về mặc định”');
+      ok(gsLuat([{ id: 'z1', t: new Date(2026, 10, 20, 10).getTime(), uid: 'zz', title: 'Ban ngày', kind: 'kiem' }]).length === 0 && (gsDatNguong({ ...GS_NGUONG, dem: [8, 17] }), gsLuat([{ id: 'z2', t: new Date(2026, 10, 20, 10).getTime(), uid: 'zz', title: 'Trong giờ', kind: 'kiem' }]).length === 1) && (gsDatNguong({ ...GS_NGUONG, dem: [8, 7] }), gsLuat([{ id: 'z3', t: new Date(2026, 10, 20, 6, 30).getTime(), uid: 'zz', title: 'Sáng sớm', kind: 'kiem' }]).length === 1),
+        'giờ lạ: hiểu đúng cả khung trong ngày (8 → 17 giờ) lẫn qua đêm');
+      gsDatNguong({ ...GS_NGUONG, dem: [21, 6] });
+      if (typeof axe === 'undefined') await loadScript('https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js');
+      { const k2 = await axe.run(document, AXE); ok(!k2.violations.length, 'khung Chỉnh ngưỡng cảnh báo đạt trợ năng WCAG 2.2 AA' + (k2.violations.length ? ': ' + k2.violations.map(v => `${v.id} (${v.nodes[0].target.join(' ')})`).join('; ') : '')); }
+      document.querySelector('[data-gs="ngmd"]').click(); await W(500);
+      ok(JSON.stringify(GS_NGUONG) === JSON.stringify(GS_MAC_DINH) && GS.cb.filter(c => c.loai === 'hang-loat').length === bl && GS.cb.some(c => /Một lần đổi 40 mục/.test(c.chiTiet)) && /50 → 30 mục/.test(LOGMINE[0].lines.join(' ')), '“Trả về mặc định”: ngưỡng như cũ, cảnh báo tính lại, có lịch sử'); }
     app.querySelector('[data-gs="xemhet"]').click(); await W(300);
     await go('trang-chu'); await W(300);
     ok(!gsChuaXem().length && !document.getElementById('gsBao') && !document.querySelector('#swLS .gs-n'), '“Đã xem tất cả”: hết thanh báo, hết số đỏ');
@@ -1043,6 +1078,64 @@
     await go('tong-quan');
     { const nfCho = ASSETS.filter(x => res(x) === 'nf' && xmCho(x)).length, s = document.querySelector('.stats .stat.bad .sub');
       ok(s && s.textContent.includes(`${nfCho} chờ xác minh`), `Bảng tổng quan: ô “Chưa tìm thấy” chỉ đếm tài sản chưa tìm thấy chờ xác minh (${nfCho})`); }
+    // Gửi danh sách cho đầu mối (người dùng chọn 27/11/2026: "Sao chép nội dung thư" + "Tải Excel")
+    {
+      const dv = UNITS.find(u => !u.review && BY_UNIT[u.id].filter(a => res(a) === 'chua' && !a.hoso && a.ma && a.sl === 1).length >= 2);
+      const [m1, m2] = BY_UNIT[dv.id].filter(a => res(a) === 'chua' && !a.hoso && a.ma && a.sl === 1);
+      for (const m of [m1, m2]) { await go('ts-' + m.key); app.querySelector(`.row[data-stt="${m.stt}"] [data-act="nf"]`).click(); await W(250); }
+      S.dm[dv.id] = { ten: 'Nguyễn Văn Thử', cv: 'Trưởng bộ môn', email: 'thu.nv@vd.vn', at: Date.now(), by: ME || '' }; save();
+      await go('xac-minh');
+      const g = xmTheoDv(), it = [...app.querySelectorAll('.xg-it')], ds = (g.find(([u]) => u.id === dv.id) || [])[1] || [];
+      ok(it.length === g.length && g.length >= 1 && g.every(([, l]) => l.every(xmCho)) && it.some(x => x.textContent.includes(dv.ten) && x.textContent.includes('thu.nv@vd.vn')) && ds.includes(m1) && ds.includes(m2),
+        `“Gửi danh sách cho đầu mối”: ${g.length} phòng ban có tài sản chờ phản hồi, mỗi phòng ban hiện đầu mối, email`);
+      app.querySelector('details.xg').open = true;   // điện thoại: khung thu gọn sẵn, người dùng mở ra mới bấm
+      const nut = app.querySelector(`[data-act="xmthu"][data-u="${dv.id}"]`); nut.click(); await W(300);
+      const dlg = document.getElementById('xgDlg'), than = document.getElementById('xgThan').value;
+      ok(dlg.open && /^Kính gửi: Nguyễn Văn Thử – Trưởng bộ môn, /.test(than) && ds.every(a => than.includes('Mã TSCĐ ' + a.ma)) && dlg.textContent.includes('thu.nv@vd.vn') && document.activeElement === dlg.querySelector('[data-xg="than"]'),
+        `Soạn thư: gửi đúng đầu mối, liệt kê đủ ${ds.length} tài sản (mã, tên, số lượng, vị trí theo sổ), có email, con trỏ ở nút “Sao chép nội dung thư”`);
+      if (typeof axe === 'undefined') await loadScript('https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js');
+      { const k = await axe.run(document, AXE); ok(!k.violations.length, 'hộp “Thư gửi đầu mối” đạt trợ năng WCAG 2.2 AA' + (k.violations.length ? ': ' + k.violations.map(v => `${v.id} (${v.nodes[0].target.join(' ')})`).join('; ') : '')); }
+      const chep = [];
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { chep.push(t); } } });
+      dlg.querySelector('[data-xg="than"]').click(); await W(300);
+      ok(chep[0] === than && /Đã sao chép nội dung thư/.test(txt('toastMsg')) && LOGMINE[0].kind === 'xuat' && /^Sao chép thư gửi đầu mối/.test(LOGMINE[0].title) && ds.every(a => (LOGMINE[0].keys || []).includes(a.key)),
+        'Sao chép nội dung thư: đúng nội dung xem trước, có thông báo, lịch sử loại “xuất” (lý lịch từng tài sản thấy được)');
+      dlg.querySelector('[data-xg="email"]').click(); await W(200); dlg.querySelector('[data-xg="tieu"]').click(); await W(200);
+      ok(chep[1] === 'thu.nv@vd.vn' && /^Xác minh \d+ tài sản chưa tìm thấy – /.test(chep[2]), 'Sao chép email đầu mối, tiêu đề thư');
+      delete navigator.clipboard;   // trả lại bộ nhớ tạm thật của trình duyệt
+      dlg.querySelector('[data-xg="dong"]').click(); await W(200);
+      ok(!dlg.open && document.activeElement === nut, 'Đóng: con trỏ về nút Soạn thư');
+      // Excel: mỗi phòng ban một sheet, có đơn vị, đầu mối, cột phản hồi
+      let blob = null; const goc0 = URL.createObjectURL; URL.createObjectURL = b => { blob = b; return 'blob:thu-xg'; };
+      app.querySelector('[data-act="xmxlsx"]').click(); await until(() => blob, 60000); URL.createObjectURL = goc0;
+      const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await blob.arrayBuffer());
+      const ws = wb.worksheets.find(w => w.getCell('A1').value === dv.ten); let hn = 0; const dl = [];
+      if (ws) { ws.eachRow((r, n) => { if (!hn && r.getCell(1).value === 'STT') hn = n; }); ws.eachRow((r, n) => { if (hn && n > hn) dl.push(r.values.slice(1)); }); }
+      ok(wb.worksheets.length === g.length && ws && /Đầu mối: Nguyễn Văn Thử – Trưởng bộ môn – thu\.nv@vd\.vn/.test(String(ws.getCell('A2').value)) && hn > 3 && /Phản hồi của đơn vị/.test(ws.getRow(hn).values.join('|'))
+        && dl.length === ds.length && ds.every(a => dl.some(r => String(r[1]) === String(a.ma) && r[3] === a.sl)) && ws.views[0].ySplit === hn,
+        `Tải Excel: ${g.length} sheet (mỗi phòng ban một sheet), dòng đầu có đơn vị, đầu mối; bảng đủ ${ds.length} tài sản, có cột phản hồi, cố định dòng tiêu đề`);
+      ok(LOGMINE[0].kind === 'xuat' && /Danh sách tài sản thất lạc gửi đầu mối/.test(LOGMINE[0].title), 'Tải Excel: có lịch sử loại “xuất”');
+      ok(!/thu\.nv@vd\.vn|Nguyễn Văn Thử/.test(JSON.stringify(ASSETS.map(ketQuaKeToan))), 'đầu mối không vào file “Xuất cho kế toán” (quy tắc 13)');
+
+      // Biên bản kiểm kê theo đơn vị (người dùng chọn 27/11/2026: "Mẫu gọn do tôi soạn, tải PDF")
+      Object.assign(unitState(dv.id), { ngay: '2026-11-20', ketoan: 'Kế Toán Thử', daidien: 'Đại Diện Thử', canbo: ['Cán Bộ Một'] });
+      (S.ps[dv.id] = S.ps[dv.id] || []).push({ mo_ta: 'Máy chiếu phát sinh thử', sl: 2, phong: '', cond: 'tot', at: Date.now(), by: ME || '' }); save();
+      await go('dv-' + dv.id);
+      const nbb = app.querySelector('#endbox [data-act="bbpdf"]');
+      ok(!!nbb, 'trang sheet: khung “Kết thúc buổi kiểm kê” có nút “Tải biên bản (PDF)”');
+      let pdfB = null; const goc1 = URL.createObjectURL; URL.createObjectURL = b => { pdfB = b; return 'blob:thu-bb'; };
+      nbb.click(); await until(() => pdfB, 60000); URL.createObjectURL = goc1;
+      if (!window.pdfjsLib) { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
+      const pd = await pdfjsLib.getDocument({ data: new Uint8Array(await pdfB.arrayBuffer()) }).promise; let bb = '';
+      for (let i = 1; i <= pd.numPages; i++) bb += (await (await pd.getPage(i)).getTextContent()).items.map(x => x.str).join(' ') + '\n';
+      const lechU = BY_UNIT[dv.id].filter(a => ['thieu', 'thua', 'nf'].includes(res(a))), cU = count(BY_UNIT[dv.id]);
+      ok(/BIÊN BẢN KIỂM KÊ TÀI SẢN/.test(bb) && bb.includes(dv.ten) && /ngày 20 tháng 11 năm 2026/.test(bb) && /PHÒNG HÀNH CHÍNH/.test(bb), `biên bản PDF (${pd.numPages} trang): tên biên bản, đơn vị, ngày kiểm, Phòng Hành chính`);
+      ok(['Đại Diện Thử', 'Kế Toán Thử', 'Cán Bộ Một'].every(t => bb.includes(t)), 'I. Thành phần: đại diện đơn vị, kế toán, cán bộ có mặt (lấy từ “Thành phần buổi kiểm kê”)');
+      ok(bb.includes(nf.format(cU.tong)) && /Chưa tìm thấy/.test(bb) && /Tài sản phát sinh/.test(bb), 'II. Kết quả: bảng tổng hợp (tổng theo sổ, đủ, thiếu, thừa, chưa tìm thấy, chưa kiểm, phát sinh)');
+      ok(lechU.length >= 2 && lechU.every(a => bb.includes(String(a.ma))) && bb.includes('Máy chiếu phát sinh thử'), `III. Chênh lệch đủ ${lechU.length} tài sản (mã TSCĐ); IV. có tài sản phát sinh`);
+      ok(/ĐẠI DIỆN ĐƠN VỊ/.test(bb) && /KẾ TOÁN/.test(bb) && /ĐẠI DIỆN PHÒNG HÀNH CHÍNH/.test(bb) && /Ký, ghi rõ họ tên/.test(bb) && !/thu\.nv@vd\.vn|Nguyễn Văn Thử/.test(bb), 'chữ ký 3 bên; không có đầu mối, email (quy tắc 13)');
+      ok(LOGMINE[0].kind === 'xuat' && /^Tải biên bản kiểm kê \(PDF\)/.test(LOGMINE[0].title) && LOGMINE[0].u === dv.id, 'tải biên bản ghi lịch sử loại “xuất”');
+    }
   };
 
   // Một tài sản ở nhiều phòng (người dùng chốt 20/11/2026): phòng chính (nhiều cái nhất) tính tiến độ, các phòng kia ghi kèm;
@@ -1502,6 +1595,76 @@
     const dinh = document.getElementById('dinh');
     ok(!dinh.hidden && /\d+\/\d+/.test(dinh.textContent), 'máy tính: thanh tiến độ dính cũng hiện khi cuộn xuống');
     for (const t of ['tong-quan', 'vi-tri', 'tong-hop', 'dv-GD']) { await go(t); await W(300); const l = chuNho(); ok(!l.length, `chữ nhỏ nhất 13px (#${t})` + (l.length ? ': ' + [...new Set(l)].slice(0, 4).join(', ') : '')); }
+  };
+
+  // Lưu chắc khi mạng chập chờn (người dùng chọn 27/11/2026: "Giữ bản của người kia, báo rõ"). Máy chủ giả NẰM TRONG TRANG (không gửi
+  // gì ra ngoài): chuyển trang sang chế độ dữ liệu chung với DB giả, bật / tắt mạng giả, giả người khác sửa trên máy chủ.
+  KB['mat-mang'] = async () => {
+    const SV = {}, subs = {}; let tat = false, tuChoi = false;
+    const loi = () => { const e = new Error(tuChoi ? 'new row violates row-level security policy' : 'TypeError: Failed to fetch'); e.code = 'unavailable'; e.pg = tuChoi ? '42501' : ''; e.mang = !tuChoi; return e; };
+    const sao = d => JSON.parse(JSON.stringify(d));
+    DB = {
+      collection: col => ({ onSnapshot: next => { (subs[col] = subs[col] || []).push(next); return () => { }; } }),
+      doc: p => ({
+        get: async () => { await W(15); if (tat) throw loi(); return SV[p] ? sao(SV[p]) : null; },
+        set: async d => { await W(15); if (tat || tuChoi) throw loi(); SV[p] = sao(d); },
+        delete: async () => { await W(15); if (tat || tuChoi) throw loi(); delete SV[p]; },
+      }),
+      recent: async () => [], lyLich: async () => [],
+    };
+    const phat = (col, l) => (subs[col] || []).forEach(f => f({ docChanges: () => l.map(([type, id, d]) => ({ type, doc: { id, data: () => d } })), metadata: { fromCache: false } }));
+    { const w = desired(); for (const p in w) { SV[p] = JSON.parse(w[p]); LAST[p] = w[p]; } }
+    MODE = 'shared'; READY = true; READONLY = false; COLS.forEach(listen); setSync();
+    const ds = ASSETS.filter(a => res(a) === 'chua' && !a.hoso && !a.review && roomOf(a) && a.sl === 1).slice(0, 4), [a0, a1, a2, a3] = ds;
+    const bam = async (a, act) => { await go('ts-' + a.key); app.querySelector(`.row[data-stt="${a.stt}"] [data-act="${act}"]`).click(); await W(200); };
+    const sv = a => SV['rows/' + a.key], dongLog = f => Object.entries(SV).filter(([p, d]) => p.startsWith('log/') && f(d)).map(x => x[1]);
+    const cho = () => Object.keys(CHO || {}).filter(p => !p.startsWith('log/'));
+    const kho = () => { try { return JSON.parse(localStorage.getItem(KEY + '.choGui.' + choUid()) || '{}'); } catch (e) { return {}; } };
+    await loadScript('https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js');
+    // 1. có mạng: gửi ngay như cũ, không còn gì chờ
+    await bam(a0, 'du'); await until(() => sv(a0) && !WR.busy.size && !WR.next.size && !choCon(), 8000);
+    ok(sv(a0) && +sv(a0).tt === a0.sl && !choCon() && txt('sync') === 'Đã lưu chung' && dongLog(d => d.key === a0.key).length === 1,
+      'có mạng: bấm Đủ → máy chủ nhận ngay (kèm 1 dòng lịch sử), máy không còn gì chờ, báo “Đã lưu chung”');
+    // 2. mất mạng: thay đổi giữ trên máy (cả khi tải lại trang), báo rõ, không mất
+    tat = true;
+    await bam(a1, 'du'); await bam(a2, 'nf');
+    await until(() => MANG && choDem() === 2 && cho().every(p => CHO[p].x) && !WR.busy.size && !WR.next.size, 15000);
+    ok(MANG && choDem() === 2 && cho().length === 3 && !sv(a1) && !sv(a2) && res(a1) === 'du' && res(a2) === 'nf' && S.xm[a2.stt], 'mất mạng: 2 tài sản (3 tài liệu: kết quả a1, kết quả + thất lạc a2) chưa tới máy chủ nhưng trang vẫn giữ (Đủ, Không thấy), không bị bỏ');
+    ok(kho()['rows/' + a1.key] && kho()['rows/' + a2.key] && Object.keys(kho()).some(p => p.startsWith('log/')), 'thay đổi + dòng lịch sử đã ghi vào máy (đóng / tải lại trang không mất)');
+    ok(/2 thay đổi chưa lưu · chờ có mạng/.test(txt('sync')) && /Mất kết nối — 2 thay đổi chưa gửi/.test(txt('choBao')) && !!app.querySelector('#choBao [data-act="choguilai"]'),
+      'báo rõ: “2 thay đổi chưa lưu · chờ có mạng” + thanh đầu trang có nút “Thử gửi lại ngay”');
+    { const k = await axe.run(document, AXE); ok(!k.violations.length, 'thanh “Mất kết nối” đạt trợ năng WCAG 2.2 AA' + (k.violations.length ? ': ' + k.violations.map(v => `${v.id} (${v.nodes[0].target.join(' ')})`).join('; ') : '')); }
+    const dem0 = Object.keys(CHO).length; CHO = null;   // giống mở lại trang: đọc lại từ máy
+    ok(Object.keys(choNap()).length === dem0 && Object.values(CHO).every(c => c.x), 'mở lại trang: đọc lại đủ thay đổi đang chờ, đánh dấu phải xét với máy chủ trước khi gửi');
+    // trong lúc mất mạng người khác (B) ghi Đủ cho a2 trên máy chủ
+    SV['rows/' + a2.key] = { tt: a2.sl, phong: roomOf(a2), cond: 'tot', by: 'Người B', at: Date.now() };
+    // 3. có mạng lại: tự gửi; mục người khác đã sửa thì GIỮ BẢN CỦA NGƯỜI KIA và báo
+    tat = false; window.dispatchEvent(new Event('online'));
+    await until(() => !cho().length && !WR.busy.size && !WR.next.size && !choCon() && document.getElementById('xdBao'), 15000);
+    ok(sv(a1) && +sv(a1).tt === a1.sl && !MANG && !choCon() && txt('sync') === 'Đã lưu chung' && !document.getElementById('choBao'), 'có mạng lại: tự gửi phần chưa ai sửa (a1 Đủ), hết thanh báo, “Đã lưu chung”');
+    ok(sv(a2).by === 'Người B' && !sv(a2).nf && S.rows[a2.stt].by === 'Người B' && res(a2) === 'du' && !SV['xm/' + a2.key] && !S.xm[a2.stt], 'mục người khác đã sửa (a2): không ghi đè, trang nhận bản của người kia — cả phần thất lạc đi kèm (không gửi lẻ)');
+    { const x = document.getElementById('xdBao'), l = x && x.querySelector(`a[href="#ts-${encodeURIComponent(a2.key)}"]`);
+      ok(x && /1 thay đổi của bạn không được gửi/.test(x.textContent) && l && /Không thấy/.test(x.textContent) && /Người B/.test(x.textContent),
+        'báo rõ: “1 thay đổi không được gửi…”, link mở tài sản, bạn đã ghi gì, bản đang giữ của ai'); }
+    ok(dongLog(d => d.key === a1.key).length === 1 && dongLog(d => d.key === a2.key).length === 1 && dongLog(d => /^Không gửi 1 thay đổi/.test(d.title) && (d.keys || []).includes(a2.key)).length === 1,
+      'lịch sử: dòng làm lúc mất mạng gửi bù đủ; thêm 1 dòng “Không gửi 1 thay đổi…” (lý lịch tài sản thấy được)');
+    { const k = await axe.run(document, AXE); ok(!k.violations.length, 'thanh “không được gửi” đạt trợ năng WCAG 2.2 AA' + (k.violations.length ? ': ' + k.violations.map(v => `${v.id} (${v.nodes[0].target.join(' ')})`).join('; ') : '')); }
+    // 4. nối lại kết nối (máy chủ gửi lại toàn bộ): chưa ai sửa → giữ bản của mình rồi gửi; người khác sửa → nhận bản của họ
+    tat = true; await bam(a0, 'clr'); await bam(a3, 'nf');
+    await until(() => choDem() === 2 && cho().every(p => CHO[p].x) && !WR.busy.size && !WR.next.size, 15000);
+    const b3 = { tt: 0, nf: true, phong: roomOf(a3), by: 'Người C', at: Date.now(), note: 'C ghi' }; SV['rows/' + a3.key] = b3;
+    tat = false; phat('rows', [['added', a0.key, sao(sv(a0))], ['modified', a3.key, sao(b3)]]);
+    await until(() => !cho().length && !WR.busy.size && !WR.next.size, 10000); await W(400);
+    ok(!sv(a0) && res(a0) === 'chua' && !SV['xm/' + a0.key], 'nối lại, máy chủ còn bản cũ: giữ thay đổi của mình (Kiểm lại a0) rồi gửi');
+    ok(sv(a3).note === 'C ghi' && S.rows[a3.stt].note === 'C ghi' && !SV['xm/' + a3.key] && /2 thay đổi của bạn không được gửi/.test(txt('xdBao')), 'nối lại, người khác đã sửa (a3): nhận bản của họ, thanh báo lên 2 mục');
+    // Đã xem → ẩn, xoá khỏi máy
+    app.querySelector('[data-act="xdxem"]').click(); await W(200);
+    ok(!document.getElementById('xdBao') && !localStorage.getItem(KEY + '.xungDot.' + choUid()), '“Đã xem, ẩn thông báo”: ẩn thanh, không hiện lại');
+    // 5. máy chủ từ chối hẳn (không phải do mạng, vd. không có quyền): báo lỗi như cũ, không giữ để gửi mãi
+    tuChoi = true; await bam(a3, 'nf'); await until(() => SYNCERR && !WR.busy.size, 15000);
+    ok(SYNCERR && !cho().length && txt('sync') === 'Lỗi lưu', 'máy chủ từ chối (không có quyền…): báo “Lỗi lưu”, không giữ lại để gửi mãi');
+    tuChoi = false;
+    try { localStorage.removeItem(KEY + '.choGui.' + choUid()); localStorage.removeItem(KEY + '.xungDot.' + choUid()); } catch (e) { }
   };
 
   KB['dien-thoai'] = async () => {

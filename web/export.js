@@ -271,17 +271,21 @@
     return dong.length;
   };
 
-  // Nhiều bảng → một file .xlsx, mỗi bảng một sheet (vd. số liệu Biểu đồ tiến độ — bieu-do.js). bang: [{ten, cot, dong}]
+  // Nhiều bảng → một file .xlsx, mỗi bảng một sheet (vd. số liệu Biểu đồ tiến độ — bieu-do.js). bang: [{ten, cot, dong, tren?}]
+  // tren = các dòng chữ đặt trên bảng (vd. đơn vị, đầu mối của danh sách thất lạc gửi đầu mối)
   window.xuatNhieuBang = async function (tenFile, bang, tieuDe) {
     await loadExcelJS();
     const wb = new window.ExcelJS.Workbook();
-    bang.forEach(({ ten, cot, dong }) => {
-      const ws = wb.addWorksheet(String(ten).slice(0, 31));
-      ws.columns = cot.map(([header, width]) => ({ header, width }));
+    bang.forEach(({ ten, cot, dong, tren }) => {
+      const ws = wb.addWorksheet(String(ten).slice(0, 31)), t = tren || [];
+      t.forEach((l, i) => { const r = ws.addRow(Array.isArray(l) ? l : [l]); if (i === 0) r.font = { bold: true, size: 13 }; });
+      if (t.length) ws.addRow([]);
+      const h = ws.addRow(cot.map(c => c[0])), dau = h.number;
+      cot.forEach(([, w], i) => { ws.getColumn(i + 1).width = w; });
       dong.forEach(r => ws.addRow(r));
-      ws.eachRow(r => { r.alignment = { wrapText: true, vertical: 'top' }; });
-      ws.getRow(1).font = { bold: true };
-      ws.views = [{ state: 'frozen', ySplit: 1 }];
+      ws.eachRow(r => { if (r.number >= dau) r.alignment = { wrapText: true, vertical: 'top' }; });
+      h.font = { bold: true };
+      ws.views = [{ state: 'frozen', ySplit: dau }];
     });
     taiVe(await wb.xlsx.writeBuffer(), tenFile + '.xlsx');
     // giám sát (quy tắc 17): tải dữ liệu ra file có lịch sử

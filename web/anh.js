@@ -58,7 +58,11 @@
         try {
           if (mo != null) { if (V.type === 'tsm' || V.type === 'anh') { const y = window.scrollY; render(); window.scrollTo(0, y); } return; }
           if (s == null) return;
-          if (V.type === 'anh') avSauDong(s); else if (typeof refreshRow === 'function') refreshRow(s);
+          if (V.type === 'anh') avSauDong(s);
+          else if (V.type === 'ts') {   // trang một tài sản: vẽ lại để ảnh cạnh tên đổi theo, con trỏ về nút vừa bấm
+            const tren = document.activeElement && document.activeElement.classList.contains('tsx-anh'), y = window.scrollY; render(); window.scrollTo(0, y);
+            (tren && app.querySelector('.tsx-anh') || app.querySelector('.row[data-stt="' + s + '"] [data-act="xt"]'))?.focus();
+          } else if (typeof refreshRow === 'function') refreshRow(s);
         } catch (er) { }
       });
     }
@@ -228,6 +232,16 @@
   // dùng chung cho trang Tài sản mới (tai-san-moi.js): điền ảnh (img[data-p] chưa có src) trong một vùng; có kho ảnh chưa
   g.anhUrlCo = p => urlCo(p);
   g.anhCoKho = () => coKho();
+  /* Ảnh đầu tiên trên trang một tài sản (người dùng chọn 27/11/2026): nhìn là nhận ra tài sản (hình dáng, màu sắc, tem) — đặt cạnh tên,
+     bấm để xem mọi ảnh toàn màn hình. Chưa có ảnh: người tải được ảnh thấy ô "Thêm ảnh" (mở đúng hộp ⋯); người chỉ xem không thấy gì. */
+  g.tsAnhHTML = function (a) {
+    if (!coKho()) return '';
+    const ds = dsHien(a), ten = a.short || a.ten;
+    if (!ds.length) return duocTai() ? `<button type="button" class="tsx-anh tsx-anh0" data-act="xt" data-stt="${a.stt}">${ic('ImagePlus')}<span>Chưa có ảnh<br><b>Thêm ảnh</b></span></button>` : '';
+    const x0 = ds[0], p = x0.n || x0.p, u = urlCo(p);
+    return `<button type="button" class="tsx-anh" data-act="tsanh" data-stt="${a.stt}" aria-label="Xem ${ds.length} ảnh của ${esc(ten)}"><img data-p="${esc(p)}"${u ? ` src="${esc(u)}"` : ''} alt="" width="128" height="128">${ds.length > 1 ? `<span class="tsx-anh-n" aria-hidden="true">${ic('Images')}${ds.length}</span>` : ''}</button>`;
+  };
+  g.tsAnhXem = a => moXem(a, 0);
   g.anhVeBia = async function (root) {
     if (!coKho()) return;
     const imgs = [...(root || app).querySelectorAll('img[data-p]:not([src])')]; if (!imgs.length) return;

@@ -90,7 +90,13 @@
       const i = path.indexOf('/');
       return [path.slice(0, i), path.slice(i + 1)];
     }
-    const wrap = error => { const e = new Error(error.message || 'Supabase error'); e.code = 'unavailable'; throw e; };
+    // e.mang = lỗi do mạng (mất mạng, mạng chập chờn, máy chủ tạm không trả lời, phiên đăng nhập cần làm mới) → trang giữ thay đổi
+    // trên máy và tự gửi lại khi có mạng; còn lại (có mã lỗi của máy chủ: không có quyền, dữ liệu sai…) là máy chủ từ chối hẳn.
+    const wrap = error => {
+      const e = new Error(error.message || 'Supabase error'); e.code = 'unavailable'; e.pg = String(error.code || '');
+      e.mang = !e.pg || /fetch|network|load failed|abort|timeout|JWT|PGRST30/i.test(e.pg + ' ' + (error.message || ''));
+      throw e;
+    };
 
     return {
       collection(col) {
