@@ -1020,6 +1020,26 @@ a.btn{text-decoration:none}
 .room:hover::before,.room:focus-visible::before{opacity:1}
 .room:active{transform:perspective(800px) translateY(-1px) scale(.985);transition-duration:.08s}
 .room .rt{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+/* "Đủ tất cả" nhanh ở đáy thẻ phòng (người dùng chốt 27/11/2026): nút nằm ngoài đường link của thẻ; thẻ có nút thì không nghiêng
+   để nút luôn khớp với thẻ */
+.room-o{position:relative;display:grid;min-width:0}
+.room-o>.room{padding-bottom:58px}
+.room-o>.room,.room-o>.room:hover,.room-o>.room:focus-visible{transform:none}
+.room-o>.room-du{position:absolute;left:12px;right:12px;bottom:11px;z-index:2;justify-content:center;min-height:36px}
+/* hộp xác nhận "Đủ tất cả" */
+dialog.du-dlg{width:min(520px,calc(100vw - 24px))}
+.du-f{padding:18px 20px 20px;display:grid;gap:10px}
+.du-f h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0}
+.du-f h2 svg{color:var(--ok)}
+.du-f p{margin:0}
+.du-noi{font-weight:700;color:var(--accent)}
+.du-ghi{margin:0;padding-left:20px;font-size:13.5px;color:var(--muted);display:grid;gap:3px}
+.du-ds summary{cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:600}
+.du-ds ol{margin:6px 0 0;padding-left:22px;max-height:220px;overflow:auto;font-size:13px;display:grid;gap:3px}
+.du-l{font-size:13px;font-weight:600;color:var(--muted)} .du-l span{font-weight:400}
+.du-goi{font-size:13px;color:var(--muted)}
+.du-nut{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+@media (max-width:860px){ .du-nut .btn,.du-f .in{min-height:44px} .room-o>.room-du{min-height:44px} .room-o>.room{padding-bottom:64px} }
 .room .rn{display:flex;flex-direction:column;min-width:0;gap:2px}
 .room .rnum{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1;letter-spacing:-.03em;color:var(--fg);font-variant-numeric:tabular-nums}
 .room .rrest{font-size:13px;font-weight:600;color:var(--tone-ink);letter-spacing:.02em;overflow-wrap:anywhere}
@@ -2086,6 +2106,51 @@ function demoBanner(){
 /* thẻ phòng kiểu Bento: số phòng to (font Unbounded), mỗi tòa một màu, vòng % tiến độ, hiệu ứng khi rê chuột */
 const BLD_TONE={'Alpha':'a','Beta':'b','Gamma':'g','Delta / Epsilon':'d','KTX':'k','Khu khác':'x'};
 function roomParts(name){ const m=String(name||'').match(/^([A-Za-z]{0,3}\d{1,4}[A-Za-z]?)\s+(.+)$/); return m?{num:m[1],rest:m[2]}:{num:'',rest:String(name||'')}; }
+/* "Đủ tất cả" nhanh ngay trên thẻ đơn vị (Kiểm theo phòng ban) và thẻ phòng (Kiểm theo số phòng) — người dùng chốt 27/11/2026: khi có
+   người hỗ trợ báo đã đủ thì đánh dấu một lần. Chỉ tài sản CHƯA KIỂM (giữ nguyên tài sản đã ghi thiếu / không thấy), bỏ qua tài sản chưa
+   có vị trí và 3 sheet lẻ (phải kiểm từng cái rồi ghi phòng), bỏ qua công trình, dịch vụ (xác nhận hồ sơ). Hộp xác nhận có ô "Người báo
+   đủ" (ghi vào lịch sử, không vào file kế toán); có Hoàn tác. */
+function duNhanhDs(list){ return list.filter(a=>res(a)==='chua'&&!a.hoso&&roomOf(a)&&!UNIT[a.unit].review); }
+const duNhanhDuoc=()=>!READONLY&&READY;
+let DU_NGUOI='';   // người báo đủ lần trước (gợi ý sẵn trong phiên)
+function duNhanhNut(k,n,ten,cls){ return `<button type="button" class="btn sm ok ${cls||''}" data-act="dunhanh" data-k="${esc(k)}" aria-label="Đánh dấu đủ ${n} tài sản chưa kiểm của ${esc(ten)}">${ic('CheckCheck')||ic('Check')}${cls==='room-du'?'Đủ tất cả':'Đủ tất cả còn lại'} (${nf.format(n)})</button>`; }   // thẻ phòng hẹp: chữ ngắn
+// k: "dv:<mã đơn vị>" hoặc "p:<slug phòng>[|<mã đơn vị đang lọc>]" → {ten, list (mọi tài sản của nơi đó), ds (sẽ đánh dấu)}
+function duNhanhNoi(k){
+  if(k.startsWith('dv:')){ const u=UNIT[k.slice(3)]; if(!u) return null; const list=BY_UNIT[u.id]; return {ten:u.ten,list,ds:u.review?[]:duNhanhDs(list)}; }
+  const [slug,uid]=k.slice(2).split('|'), ten=ROOMNAME[slug]; if(!ten||slug===NOROOM) return null;
+  const list=roomAssets(slug).filter(a=>!uid||a.unit===uid);
+  return {ten:'Phòng '+ten+(uid&&UNIT[uid]?' · chỉ tài sản của '+UNIT[uid].sheet:''),list,ds:duNhanhDs(list)};
+}
+function duNhanhMo(k,nut){
+  const noi=duNhanhNoi(k); if(!noi||!noi.ds.length){ toast('Không còn tài sản chưa kiểm nào để đánh dấu nhanh'); return; }
+  const {ten,list,ds}=noi, nPh=new Set(ds.map(roomOf)).size;
+  const daCo=list.filter(a=>res(a)!=='chua').length, chuaVt=list.filter(a=>res(a)==='chua'&&!a.hoso&&(!roomOf(a)||UNIT[a.unit].review)).length, hs=list.filter(a=>res(a)==='chua'&&a.hoso).length;
+  let d=document.getElementById('duDlg'); if(!d){ d=document.createElement('dialog'); d.id='duDlg'; d.className='xt du-dlg'; d.setAttribute('aria-labelledby','duTieuDe'); document.body.appendChild(d); }
+  d.innerHTML=`<div class="du-f">
+    <h2 id="duTieuDe">${ic('CheckCheck')||ic('Check')}Đánh dấu ĐỦ tất cả</h2>
+    <p class="du-noi">${esc(ten)}</p>
+    <p>Đánh dấu <b>ĐỦ ${nf.format(ds.length)} tài sản chưa kiểm</b>${k.startsWith('dv:')?` ở ${nPh} phòng`:''} — số đếm bằng số sổ sách.</p>
+    <ul class="du-ghi">${daCo?`<li>Giữ nguyên ${nf.format(daCo)} tài sản đã có kết quả (đủ, thiếu, không thấy…)</li>`:''}${chuaVt?`<li>Bỏ qua ${nf.format(chuaVt)} tài sản chưa có vị trí — kiểm từng cái rồi ghi phòng</li>`:''}${hs?`<li>Bỏ qua ${nf.format(hs)} công trình, dịch vụ — cần “Xác nhận hồ sơ”</li>`:''}</ul>
+    <details class="du-ds"><summary>Xem danh sách ${nf.format(ds.length)} tài sản</summary><ol>${ds.slice(0,300).map(a=>`<li><span class="mono">${esc(a.ma||'STT '+a.stt)}</span> ${esc(a.short)}${a.sl>1?` <small>× ${nf.format(a.sl)}</small>`:''} <small>· ${esc(roomOf(a))}</small></li>`).join('')}${ds.length>300?`<li>… và ${nf.format(ds.length-300)} tài sản khác</li>`:''}</ol></details>
+    <label class="du-l" for="duNguoi">Người báo đủ <span>(không bắt buộc)</span></label>
+    <input class="in" id="duNguoi" maxlength="80" autocomplete="off" placeholder="vd. Trưởng khoa Nguyễn Văn A" value="${esc(DU_NGUOI)}">
+    <p class="du-goi">Ghi vào lịch sử để biết ai xác nhận; không đưa vào file cho kế toán. Đánh dấu nhầm thì bấm Hoàn tác.</p>
+    <div class="du-nut"><button type="button" class="btn pri" data-du="ok">${ic('Check')}Đánh dấu đủ ${nf.format(ds.length)} món</button><button type="button" class="btn" data-du="huy">Huỷ</button></div></div>`;
+  d.onclick=e=>{ const b=e.target.closest('[data-du]'); if(e.target===d||(b&&b.dataset.du==='huy')){ d.close(); return; } if(b&&b.dataset.du==='ok') duNhanhGhi(k,d); };
+  d.onkeydown=e=>{ if(e.key==='Enter'&&e.target.id==='duNguoi'){ e.preventDefault(); duNhanhGhi(k,d); } };
+  d.onclose=()=>{ const n=duNhanhVe(k); if(n) n.focus({preventScroll:true}); };   // con trỏ về nút vừa bấm (hết món thì về thẻ)
+  d.showModal(); document.getElementById('duNguoi').focus();
+}
+function duNhanhGhi(k,d){
+  const noi=duNhanhNoi(k); if(!noi) return; const ds=noi.ds, nguoi=(document.getElementById('duNguoi').value||'').trim().replace(/\s+/g,' ');
+  if(!ds.length){ d.close(); return; }
+  DU_NGUOI=nguoi; snap(ds.map(a=>a.stt));
+  ds.forEach(a=>{ const r=touch(a.stt); r.tt=a.sl; r.nf=false; if(r.phong==null) r.phong=roomOf(a); if(!r.cond) r.cond='tot'; });
+  LOGCTX={bulk:true,tag:'Đủ nhanh',title:`Đủ tất cả còn lại: ${ds.length} tài sản · ${noi.ten}${nguoi?' · người báo đủ: '+nguoi:''}`};
+  save(); d.close(); const y=window.scrollY; render(); window.scrollTo(0,y);
+  flash('ok','✓',`Đã kiểm đủ ${ds.length} món`,noi.ten+(nguoi?' · '+nguoi+' báo đủ':'')); toast('Bấm Hoàn tác nếu đánh dấu nhầm',true);
+}
+function duNhanhVe(k){ return app.querySelector(`[data-act="dunhanh"][data-k="${CSS.escape(k)}"]`)||(k.startsWith('dv:')?app.querySelector(`a[href="#dv-${CSS.escape(k.slice(3))}"]`):app.querySelector(`a.room[href="#phong-${CSS.escape(k.slice(2).split('|')[0])}"]`)); }
 function roomTile(r,uid,i){
   const sub=uid?r.list.filter(a=>a.unit===uid):r.list;
   const c=count(sub); const none=r.slug===NOROOM; const done=xong(c)&&!none; const us=Object.keys(unitsIn(r.list));
@@ -2093,6 +2158,12 @@ function roomTile(r,uid,i){
   const tone=none?'n':(BLD_TONE[r.bld||building(r.name)]||'x'); const p=roomParts(r.name); const gc=none?'':ghiChuPhong(r.name);
   // chưa xong: còn chưa kiểm thì ghi số chưa kiểm; kiểm hết mà còn lệch / chưa tìm thấy thì ghi rõ (không tính là xong)
   const st=done?(c.tong?'Xong':'Xong · 0 tài sản'):c.chua?c.chua+' chưa kiểm':[c.lech?c.lech+' lệch':'',c.nf?c.nf+' chưa thấy':''].filter(Boolean).join(' · ');
+  // "Đủ tất cả" nhanh (người dùng chốt 27/11/2026): nút nằm dưới đáy thẻ, ngoài đường link của thẻ
+  const nDu=!none&&duNhanhDuoc()?duNhanhDs(sub).length:0;
+  if(nDu) return `<div class="room-o">${roomTile0(r,uid,i,{c,none,done,us,pct,tone,p,gc,st})}${duNhanhNut('p:'+r.slug+(uid?'|'+uid:''),nDu,'phòng '+r.name,'room-du')}</div>`;
+  return roomTile0(r,uid,i,{c,none,done,us,pct,tone,p,gc,st});
+}
+function roomTile0(r,uid,i,{c,none,done,us,pct,tone,p,gc,st}){
   return `<a class="room t-${tone} ${none?'none':''} ${done?'done':''}" href="#phong-${r.slug}" style="--i:${Math.min(i||0,24)};--p:${pct}" ${uid?`data-act="goto" data-u="${uid}"`:''}${gc?` title="${esc(gc)}"`:''}>
     <span class="rt"><span class="rn">${p.num?`<b class="rnum">${esc(p.num)}</b><span class="rrest">${esc(p.rest)}</span>`:`<b class="rname">${esc(p.rest)}</b>`}</span>
       <span class="ring" role="img" aria-label="${done?'Đã kiểm xong':'Đã kiểm '+pct+'%'}"><i class="num">${done?ic('Check'):pct+'%'}</i></span></span>
@@ -2143,7 +2214,7 @@ function unitCard(u){
     <div class="up"><span class="num">Đã kiểm ${c.da}/${c.tong}</span><b class="num">${pct}%</b></div>
     ${barHTML(c)}
     <div class="f"><span>${nR} vị trí${c.nf?` · <span style="color:var(--bad)">${c.nf} chưa thấy</span>`:''}</span><span class="${c.novt?'gap':''}">${c.novt?c.novt+' chưa có vị trí':'Đủ vị trí'}</span></div>
-    <div class="acts"><a class="btn sm pri" href="#dv-${u.id}">${ic('ListChecks')}Kiểm theo sheet</a><button class="btn sm" data-sel="${u.id}">${ic('MapPin')}Xem các phòng</button></div>
+    <div class="acts"><a class="btn sm pri" href="#dv-${u.id}">${ic('ListChecks')}Kiểm theo sheet</a><button class="btn sm" data-sel="${u.id}">${ic('MapPin')}Xem các phòng</button>${(()=>{ const n=!u.review&&duNhanhDuoc()?duNhanhDs(BY_UNIT[u.id]).length:0; return n?duNhanhNut('dv:'+u.id,n,u.ten):''; })()}</div>
   </div>`;
 }
 function unitsGridHTML(){
@@ -3412,6 +3483,7 @@ app.addEventListener('click',e=>{
     toast('Bấm Hoàn tác nếu ghi nhầm',true); return;
   }
   if(act==='reload'){ location.reload(); return; }
+  if(act==='dunhanh'){ if(duNhanhDuoc()) duNhanhMo(b.dataset.k,b); return; }   // "Đủ tất cả" trên thẻ đơn vị / thẻ phòng
   if(act==='ttbo'){ ui.tt=null; render(); return; }   // trang Kết quả: bỏ lọc tình trạng mở từ biểu đồ
   if(act==='xlsx'){
     if(!window.xuatExcelKeToan){ toast('Chưa tải được chức năng xuất Excel'); return; }

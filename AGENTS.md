@@ -72,7 +72,7 @@ Gồm 4 phần chính (trang chủ `#trang-chu`):
 | `npm run day-len-web` | Kiểm tra rồi commit + push riêng thư mục dữ liệu Excel |
 | `npm run kiem-tra-web` | Sau khi push: đợi Vercel, soát trang thật + Supabase (chỉ đọc) |
 | `npm run sao-luu` | Sao lưu kết quả Supabase (và Danh bạ) về `sao-luu/` (chỉ đọc). Đã bật đăng nhập: người dùng tự đặt tạm `$env:KIEMKE_TEN`, `$env:KIEMKE_MK` khi chạy |
-| `npm run thu-giao-dien` | Thử giao diện tự động trên Edge/Chrome chạy ngầm (đầu trang, quét mã, in tem + đọc lại mã, lịch sử, quét liên tục, đổi mã, phòng / phòng ban, kết quả, tài sản thất lạc, tài sản ở nhiều phòng, sắp xếp nhanh, biểu đồ tiến độ, xuất cho kế toán, Chung, đăng nhập giả, ảnh, mã hoá, trợ năng WCAG 2.2 AA, điện thoại), chế độ chỉ lưu trên máy, KHÔNG đụng Supabase. **Chạy sau mọi thay đổi giao diện.** |
+| `npm run thu-giao-dien` | Thử giao diện tự động trên Edge/Chrome chạy ngầm (đầu trang, quét mã, in tem + đọc lại mã, lịch sử, quét liên tục, đổi mã, phòng / phòng ban, kết quả, tài sản thất lạc, tài sản ở nhiều phòng, sắp xếp nhanh, biểu đồ tiến độ, đủ tất cả nhanh, xuất cho kế toán, Chung, đăng nhập giả, ảnh, mã hoá, trợ năng WCAG 2.2 AA, điện thoại), chế độ chỉ lưu trên máy, KHÔNG đụng Supabase. **Chạy sau mọi thay đổi giao diện.** |
 | `npm run theo-doi-supabase` | Đọc thử Supabase (chỉ đọc). GitHub Actions chạy mỗi sáng 8h (`.github/workflows/theo-doi-supabase.yml`): giữ Supabase không bị tạm dừng; không đọc được thì lần chạy báo lỗi → GitHub gửi mail tới email nhận thông báo của tài khoản chủ repo (người dùng muốn nhận ở địa chỉ email công việc, không ghi địa chỉ vào repo công khai). |
 
 ## Skills trong `.agents/skills/`
@@ -335,6 +335,15 @@ tham khảo Google Workspace — Audit and investigation, reporting rules — v�
   Ô "Thực tế" trên dòng tài sản là số ở phòng chính (tổng = phòng chính + phần ở phòng khác); phòng chính chưa kiểm thì phần ở phòng khác
   chờ (bấm Đủ ở phòng chính = phần còn lại ở đó; Không thấy = chỉ tính phần đã thấy ở phòng khác). File kế toán, cột Vị trí thực tế:
   "101 Alpha (2); 205 Gamma (1)". Giữ bằng thử giao diện `nhieu-phong`.
+- **"Đủ tất cả" nhanh trên thẻ** (người dùng yêu cầu 27/11/2026: "khi có người hỗ trợ và báo là đã đủ thì chỉ việc chọn nhanh thay vì chọn
+  từng cái"): nút **"Đủ tất cả còn lại (N)"** ngay trên thẻ đơn vị (Kiểm theo phòng ban) và **"Đủ tất cả (N)"** ở đáy thẻ phòng (Kiểm theo số
+  phòng; đang lọc một đơn vị thì chỉ tài sản của đơn vị đó). Chỉ đánh dấu tài sản **chưa kiểm** (giữ nguyên món đã ghi đủ / thiếu / không thấy),
+  bỏ qua công trình, dịch vụ (xác nhận hồ sơ). Người dùng chọn:
+  - **Hộp xác nhận + ô "Người báo đủ"** (không bắt buộc): nói rõ số món, số món giữ nguyên / bỏ qua, có danh sách để xem lại; người báo đủ ghi
+    vào lịch sử (1 dòng gộp, nhãn "Đủ nhanh"), **không** vào file cho kế toán; có Hoàn tác.
+  - **Bỏ qua tài sản chưa có vị trí** (chưa ghi phòng, 3 sheet lẻ): phải kiểm từng cái rồi ghi phòng — 3 sheet lẻ và nhóm "Chưa có vị trí" không có nút.
+  Tài khoản chỉ xem không có nút. Đánh dấu ≥ 30 món một lần thì quản trị nhận cảnh báo "đổi nhiều mục" (quy tắc 17, không chặn). Nút "Đủ tất
+  cả còn lại" cũ bên trong trang sheet / phòng giữ như cũ (bấm 2 lần). Giữ bằng thử giao diện `du-nhanh`.
 - **Biểu đồ tiến độ ở Bảng tổng quan** (người dùng nâng cấp 21/11/2026, chọn đủ 8 ý; mã trong `web/bieu-do.js`):
   - Thanh công cụ: **thước đo** Số dòng / Số cái (theo sổ) / Nguyên giá; ô lọc Tòa, Tầng, Đơn vị (dùng được bằng bàn phím), Bỏ lọc, link mở
     trang tòa / sheet; **Tải Excel số liệu** (1 file nhiều sheet: tòa, tầng, đơn vị, ngày, tình trạng, trạng thái sử dụng, người kiểm) — có lịch sử "xuất".

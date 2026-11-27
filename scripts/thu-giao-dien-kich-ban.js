@@ -1163,6 +1163,53 @@
   // vẫn đứng đầu; trang gom nhóm thì xếp trong từng nhóm (Tổng hợp: trong từng phòng · bộ môn); lưới phòng giữ tòa → tầng; Lịch sử chỉ theo thời gian
   // Biểu đồ tiến độ (người dùng nâng cấp 21/11/2026, chọn đủ 8 ý): thước đo, lọc chéo tòa ↔ đơn vị, tòa → tầng, xếp / ẩn / ghi %, tiến độ
   // theo ngày, tình trạng & trạng thái sử dụng (mở danh sách), theo người kiểm (chỉ Quản trị — quy tắc 16), tải ảnh + Excel (có lịch sử)
+  // "Đủ tất cả" nhanh trên thẻ đơn vị / thẻ phòng (người dùng chốt 27/11/2026): chỉ tài sản chưa kiểm, bỏ qua chưa có vị trí + 3 sheet lẻ,
+  // hộp xác nhận có ô "Người báo đủ" (ghi lịch sử), Hoàn tác, tài khoản chỉ xem không có nút
+  KB['du-nhanh'] = async () => {
+    const dlg = () => document.getElementById('duDlg'), nutDv = id => app.querySelector(`[data-act="dunhanh"][data-k="dv:${id}"]`);
+    await go('don-vi');
+    const u = UNITS.find(x => !x.review && duNhanhDs(BY_UNIT[x.id]).length >= 3 && BY_UNIT[x.id].some(a => res(a) !== 'chua'));
+    const ds0 = duNhanhDs(BY_UNIT[u.id]), khac = BY_UNIT[u.id].filter(a => !ds0.includes(a)).map(a => [a, JSON.stringify(S.rows[a.stt] || null)]);
+    ok(nutDv(u.id) && nutDv(u.id).textContent.includes(`(${nf.format(ds0.length)})`) && UNITS.filter(x => x.review).every(x => !nutDv(x.id))
+      && UNITS.filter(x => !x.review && !duNhanhDs(BY_UNIT[x.id]).length).every(x => !nutDv(x.id)),
+      `thẻ đơn vị ${u.sheet}: có nút “Đủ tất cả còn lại (${ds0.length})”; 3 sheet lẻ và đơn vị không còn món chưa kiểm thì không có nút`);
+    // Huỷ: không đổi gì, con trỏ về nút
+    nutDv(u.id).click(); await W(300);
+    ok(dlg() && dlg().open && dlg().textContent.includes(`ĐỦ ${nf.format(ds0.length)} tài sản chưa kiểm`) && document.activeElement === document.getElementById('duNguoi'),
+      'bấm nút: mở hộp xác nhận nói rõ số món, con trỏ ở ô “Người báo đủ”');
+    await loadScript('https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js');
+    { const k = await axe.run(document, AXE); ok(!k.violations.length, 'hộp xác nhận + trang Kiểm theo phòng ban đạt trợ năng WCAG 2.2 AA' + (k.violations.length ? ': ' + k.violations.map(v => `${v.id} (${v.nodes[0].target.join(' ')})`).join('; ') : '')); }
+    dlg().querySelector('[data-du="huy"]').click(); await W(300);
+    ok(!dlg().open && ds0.every(a => res(a) === 'chua') && document.activeElement === nutDv(u.id), 'Huỷ: không đánh dấu gì, con trỏ về nút');
+    // Đánh dấu đủ, ghi người báo đủ (Enter trong ô)
+    nutDv(u.id).click(); await W(300);
+    const o = document.getElementById('duNguoi'); o.value = 'Trưởng khoa Thử';
+    o.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await W(500);
+    ok(!dlg().open && ds0.every(a => res(a) === 'du' && roomOf(a)) && khac.every(([a, s]) => JSON.stringify(S.rows[a.stt] || null) === s),
+      `đánh dấu đủ ${ds0.length} món chưa kiểm; ${khac.length} món khác (đã có kết quả, chưa có vị trí, hồ sơ) giữ nguyên`);
+    { const e = LOGMINE[0]; ok(e.bulk === ds0.length && /người báo đủ: Trưởng khoa Thử/.test(e.title) && ds0.every(a => (e.keys || []).includes(a.key)),
+      'lịch sử: 1 dòng gộp ghi số món, nơi, người báo đủ; lý lịch từng tài sản thấy được'); }
+    ok(!nutDv(u.id) && document.activeElement === app.querySelector(`a[href="#dv-${u.id}"]`), 'hết món chưa kiểm: nút biến mất, con trỏ về thẻ đơn vị');
+    document.getElementById('toastUndo').click(); await W(400);
+    ok(ds0.every(a => res(a) === 'chua'), 'Hoàn tác: trả lại chưa kiểm');
+    // thẻ phòng
+    await go('vi-tri');
+    const kp = [...app.querySelectorAll('.room-o [data-act="dunhanh"]')].map(b => b.dataset.k)[0], slug = kp.slice(2), ten = ROOMNAME[slug];
+    const dsP = duNhanhDs(roomAssets(slug));
+    ok(dsP.length && app.querySelector(`.room-o a.room[href="#phong-${slug}"]`) && !app.querySelector(`.room-o a.room[href="#phong-${NOROOM}"]`),
+      `thẻ phòng ${ten}: nút “Đủ tất cả (${dsP.length})” ở đáy thẻ (ngoài đường link của thẻ); nhóm “Chưa có vị trí” không có nút`);
+    app.querySelector(`[data-act="dunhanh"][data-k="${kp}"]`).click(); await W(300);
+    ok(dlg().open && dlg().textContent.includes('Phòng ' + ten) && dlg().querySelector('.du-ds li'), 'hộp xác nhận ghi đúng phòng, có danh sách tài sản để xem lại');
+    document.getElementById('duNguoi').value = ''; dlg().querySelector('[data-du="ok"]').click(); await W(500);
+    ok(dsP.every(a => res(a) === 'du') && !/người báo đủ/.test(LOGMINE[0].title) && LOGMINE[0].tag === 'Đủ nhanh', 'không ghi người báo đủ cũng được; lịch sử gắn nhãn “Đủ nhanh”');
+    const the = app.querySelector(`a.room[href="#phong-${slug}"]`);
+    ok(the && !the.closest('.room-o') && (window.xong(count(roomAssets(slug))) ? the.classList.contains('done') : true), 'thẻ phòng hết món chưa kiểm: bỏ nút, thẻ về như cũ');
+    // tài khoản chỉ xem: không có nút
+    READONLY = true; render(); await W(300);
+    ok(!app.querySelector('[data-act="dunhanh"]'), 'tài khoản chỉ xem (Tra cứu): không có nút “Đủ tất cả”');
+    READONLY = false; render(); await W(300);
+  };
+
   KB['bieu-do'] = async () => {
     const dangNhap = async (ten, mk) => { await until(() => document.getElementById('dnTen')); dien('dnTen', ten); dien('dnMk', mk); document.getElementById('dnNut').click(); await W(400); };
     const chon = async (id, v) => { const e = document.getElementById(id); e.focus(); if (e.type === 'checkbox') e.checked = v; else e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); await W(350); };
