@@ -179,7 +179,7 @@
   - Chữ nhỏ nhất **13px** ở mọi nơi (kể cả chữ đặt thẳng `style="font-size:…"`); cỡ 0 chỉ để ẩn chữ có chủ ý.
   - Điện thoại (≤ 860px): vùng bấm **≥ 44px** cho nút trong dòng tài sản, ô chọn / ô nhập, nút −/+, nút lọc (khối CSS "Nâng cấp
     điện thoại"); dòng tài sản xếp `order`: mã → tên → **nút Đủ / Không thấy** → ô phòng, phòng ban, số, tình trạng.
-  - "Đưa việc kiểm lên trước" chỉ trên điện thoại, máy tính giữ bố cục cũ: banner `banner()` gọn (ẩn ảnh, phần giới thiệu sau
+  - "Đưa việc kiểm lên trước" chỉ trên điện thoại, máy tính giữ bố cục cũ (riêng banner: từ 28/11/2026 máy tính cũng gọn): banner `banner()` gọn (ẩn ảnh, phần giới thiệu sau
     nút "Giới thiệu" `data-act="pbanmo"`); khung phụ là `<details class="panel thu-gon" data-nho="…">` mở sẵn trên máy tính,
     thu gọn trên điện thoại (`moSan(k)`, nhớ trạng thái trong `ui.mo` tới khi rời trang); trang một tài sản bọc `.ts-trang`,
     điện thoại xếp tên `.tsx-dau` → phần kiểm `.ts-kiem` → thông tin → mã QR nhỏ, không mở sẵn chi tiết.
@@ -193,6 +193,12 @@
   đọc `DB.doc(p).get()`, so `choXet` (`choChuan`: bỏ thứ tự khoá, bỏ `uid`/`tao_boi` máy chủ gắn cho `moi`): `xong` / `gui` / `xd` → `xd` thì
   `choApDung` bản máy chủ cho cả mục + `xdGhiNhan` (lịch sử "Không gửi …", danh sách localStorage `KEY+'.xungDot.'+uid`). `listen` gặp tài liệu
   đang chờ thì để `choGuiLai` xét (không tự ghi đè). Thanh `#choBao` / `#xdBao`: `choBaoVe()` (gọi cuối `render()` và khi trạng thái đổi).
+- **Rà gọn giao diện 28/11/2026** (AGENTS.md mục "Quyết định khác"): dòng tài sản `rowGon(a, r)` (đã kiểm, không hồ sơ, không phải trang `#ts-`,
+  không có `ui.sua[stt]`) → lớp `.row.gon` + ô tóm tắt `rowTomHTML` (`.c-tom`); các ô phòng / số / tình trạng VẪN trong dòng, chỉ ẩn bằng CSS (thao
+  tác, lịch sử như cũ). Nút `data-act="sua"` bật / tắt `ui.sua[stt]` (reset khi đổi trang); bấm Đủ / Không thấy / −/+ tự đặt `ui.sua` để dòng vẫn mở.
+  `dvField` nằm trong `.more` (Chi tiết), `roomField` không còn ô phòng ban. Thẻ đơn vị: link `.utile .t::after` phủ cả thẻ, nút trong `.acts`
+  có `z-index` cao hơn. Trang chủ `hubThe()` (`.hub-c`). Bảng tổng quan không còn `.mosaic`/`tile()` (hàm `tile` còn dùng ở nơi khác thì giữ),
+  hero `.hero.gon` + `.hero-s`. Banner `#app .pban` gọn ở mọi cỡ màn hình. Trang phòng: `.chi-pc` / `.chi-dt` (chỉ máy tính / chỉ điện thoại).
 - Chèn chữ do người dùng nhập vào HTML luôn qua `esc()`.
 - Trạng thái kiểm kê nằm trong `S`; sau khi đổi `S` phải gọi `save()` rồi làm mới giao diện (`refreshRow`/`render`).
   Không gọi `save()` trong hàm render.

@@ -27,7 +27,8 @@
   KB['dau-trang'] = async () => {
     await go('trang-chu'); let h = hd();
     ok(h.mod === 'hub' && h.top2 === 'none', 'trang chủ: ẩn hàng menu con');
-    ok([...document.querySelectorAll('#app .tile b')].map(b => b.textContent).join('|') === 'Kiểm kê tài sản 2026|Quản lý mã QR tài sản|Lịch sử|Chung', 'trang chủ có đủ 4 phần (thêm Chung)');
+    ok([...document.querySelectorAll('#app .hub-c .hub-t>b')].map(b => b.textContent).join('|') === 'Kiểm kê tài sản 2026|Quản lý mã QR tài sản|Lịch sử|Chung', 'trang chủ có đủ 4 phần (thêm Chung)');
+    ok(document.querySelectorAll('#app .hub-c .hub-so strong').length >= 10 && !document.querySelector('#app .tile') && document.documentElement.scrollHeight <= innerHeight + 40, 'trang chủ: 4 thẻ gọn kèm số liệu (người dùng chọn 28/11/2026), vừa một màn hình');
     { const t = document.querySelector('.top1').getBoundingClientRect(); ok(t.height < 80, `đầu trang 1366px: 4 phần chính nằm gọn một hàng (cao ${Math.round(t.height)}px)`); }
     ok(document.querySelector('.lgo img') && document.querySelector('.lgo img').naturalWidth === 960, 'logo FPT University tải được (960×375)');
     for (const [hash, mod, sec, sub] of [['tong-quan', 'kk', 'swKK', 'tong-quan'], ['vi-tri', 'kk', 'swKK', 'vi-tri'], ['xac-minh', 'kk', 'swKK', 'xac-minh'], ['xuat', 'kk', 'swKK', 'xuat'],
@@ -293,8 +294,10 @@
     await go('dv-HC');
     ok(/đang gộp tài sản chưa phân bổ/.test(app.textContent), 'trang Phòng Hành chính: báo đang gộp tài sản chưa phân bổ về các phòng ban');
     const a = BY_UNIT.HC.find(x => x.ma && res(x) === 'chua'), soHC = BY_UNIT.HC.length, soGD = BY_UNIT.GD.length;
-    const sel = app.querySelector(`.row[data-stt="${a.stt}"] select[data-f="dv"]`);
-    ok(!!sel && sel.value === 'HC' && sel.querySelectorAll('option').length >= 18, 'mỗi dòng có ô Phòng ban (như ô Phòng thực tế)');
+    ok(!app.querySelector(`.row[data-stt="${a.stt}"] select[data-f="dv"]`), 'ô Phòng ban không còn trên dòng (người dùng chọn 28/11/2026: chuyển vào “Chi tiết, phòng ban, ghi chú”)');
+    app.querySelector(`.row[data-stt="${a.stt}"] [data-act="more"]`).click(); await W(200);
+    const sel = app.querySelector(`.row[data-stt="${a.stt}"] .more select[data-f="dv"]`);
+    ok(!!sel && sel.value === 'HC' && sel.querySelectorAll('option').length >= 18, 'bấm “Chi tiết, phòng ban, ghi chú”: có ô Phòng ban đủ lựa chọn');
     sel.value = 'GD'; sel.dispatchEvent(new Event('change', { bubbles: true })); await W(400);
     ok(a.unit === 'GD' && a.unit0 === 'HC' && S.rows[a.stt].dv === 'GD' && BY_UNIT.HC.length === soHC - 1 && BY_UNIT.GD.length === soGD + 1 && res(a) === 'chua', 'đổi sang Bộ môn GD: rời Phòng Hành chính, sang GD, kết quả kiểm giữ nguyên');
     ok(!app.querySelector(`.row[data-stt="${a.stt}"]`) && !!app.querySelector('.cdi') && app.querySelector('.cdi').textContent.includes(String(a.ma)), 'trang Phòng Hành chính: tài sản rời danh sách, hiện ở mục “Đã chuyển sang phòng ban khác”');
@@ -331,7 +334,7 @@
     await bam(L[2], 'nf');                                                                       // Không thấy
     await bam(L[3], 'du'); await bam(L[3], 'more'); await chon(L[3], 'cond', 'hong_mp'); await chon(L[3], 'sd', 'muon');   // tình trạng + trạng thái sử dụng
     await chon(L[4], 'phong', '202 Gamma');                                                      // đổi phòng (phòng bổ sung)
-    await chon(L[5], 'dv', 'HC');                                                                // đổi phòng ban
+    await bam(L[5], 'more'); await chon(L[5], 'dv', 'HC');                                       // đổi phòng ban (ô nằm trong Chi tiết)
     S.xm[L[2].stt] = { kq: 'chi', phong: '101 Gamma', phanhoi: 'Đang để ở 101 Gamma' }; save();   // xác minh thất lạc
     await go('dv-GD');
     document.getElementById('ps-mt').value = 'Máy in phát sinh thử'; document.getElementById('ps-sl').value = '2'; document.getElementById('ps-ph').value = '108 Gamma';
@@ -1547,8 +1550,10 @@
     { const dau = app.querySelector('.grp .du-c.du-dau:not(:empty)'), cuoi = app.querySelector('.du-c.du-cuoi:not(:empty)');
       ok((!dau || !dau.getClientRects().length) && cuoi && cuoi.getClientRects().length && cuoi.previousElementSibling.classList.contains('list') && cuoi.querySelector('.btn').getBoundingClientRect().height >= 44,
         'điện thoại: nút “Đủ cả nhóm” nằm cuối mỗi nhóm (người dùng chọn 27/11/2026), đầu nhóm gọn, nút cao ≥ 44px'); }
-    ok(r1.querySelector('.c-act').getBoundingClientRect().top < r1.querySelector('.c-room').getBoundingClientRect().top, 'mỗi dòng: nút Đủ / Không thấy nằm ngay dưới tên, trước ô chọn phòng');
-    const bam = [...app.querySelectorAll('#rows .row')].slice(0, 6).flatMap(r => [...r.querySelectorAll('.c-act .btn, select.in, input.in, .stepper button')]).filter(e => e.getClientRects().length);
+    { const rc = app.querySelector('#rows .row.r-chua'); ok(rc && rc.querySelector('.c-act').getBoundingClientRect().top < rc.querySelector('.c-room').getBoundingClientRect().top, 'dòng chưa kiểm: nút Đủ / Không thấy nằm ngay dưới tên, trước ô chọn phòng'); }
+    { const g = app.querySelector('#rows .row.gon'); ok(!g || (g.offsetHeight < 260 && !g.querySelector('.c-room').getClientRects().length && g.querySelector('.c-tom').getClientRects().length && g.querySelector('[data-act="sua"]').getBoundingClientRect().height >= 44),
+      `món đã kiểm thu gọn (người dùng chọn 28/11/2026): cao ${g ? g.offsetHeight : 0}px, chỉ còn tóm tắt + nút Sửa ≥ 44px`); }
+    const bam = [...app.querySelectorAll('#rows .row:not(.gon)')].slice(0, 6).flatMap(r => [...r.querySelectorAll('.c-act .btn, select.in, input.in, .stepper button')]).filter(e => e.getClientRects().length);
     const thap = bam.filter(e => e.getBoundingClientRect().height < 44);
     ok(bam.length > 20 && !thap.length, `vùng bấm ≥ 44px: ${bam.length} nút / ô chọn ở 6 dòng đầu` + (thap.length ? ` — thấp: ${thap.slice(0, 3).map(e => (e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().height) + 'px').join(', ')}` : ''));
     // thanh tiến độ dính
@@ -1595,6 +1600,26 @@
     const dinh = document.getElementById('dinh');
     ok(!dinh.hidden && /\d+\/\d+/.test(dinh.textContent), 'máy tính: thanh tiến độ dính cũng hiện khi cuộn xuống');
     for (const t of ['tong-quan', 'vi-tri', 'tong-hop', 'dv-GD']) { await go(t); await W(300); const l = chuNho(); ok(!l.length, `chữ nhỏ nhất 13px (#${t})` + (l.length ? ': ' + [...new Set(l)].slice(0, 4).join(', ') : '')); }
+    // Rà giao diện 28/11/2026 (người dùng chọn: gọn lại, không bớt tính năng)
+    await go('tong-quan'); await W(300);
+    { const st = app.querySelector('.stats'), bs = app.querySelector('.bsec'); ok(!app.querySelector('.mosaic') && bs && st.compareDocumentPosition(bs) & 4 && !/Bắt đầu/.test(app.querySelector('.stats').nextElementSibling.textContent) && /phòng, khu vực · đã xong \d+/.test(txt('app')) && /\d+ sheet: \d+ hoàn tất/.test(app.querySelector('.hero-s').textContent),
+      'Bảng tổng quan: bỏ khối 6 ảnh trùng menu; “Tiến độ theo tòa nhà” ngay sau Số liệu; số phòng xong, số sheet hoàn tất vẫn hiện dưới 2 nút chính'); }
+    await go('don-vi'); await W(300);
+    { const c = app.querySelector('.utile'), t = c.querySelector('a.t'), r = c.getBoundingClientRect(); ok(!app.querySelector('.utile .btn.pri') && getComputedStyle(t, '::after').position === 'absolute' && document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.45).closest('a') === t && document.elementFromPoint(c.querySelector('.u-ph').getBoundingClientRect().left + 5, c.querySelector('.u-ph').getBoundingClientRect().top + 5).closest('[data-sel]'),
+      'thẻ phòng ban: bấm bất kỳ đâu trên thẻ mở sheet, không còn 21 nút cam; “Xem các phòng”, “Đủ tất cả” vẫn bấm riêng được'); }
+    { const pb = app.querySelector('.pban'); ok(pb.offsetHeight < 110 && getComputedStyle(pb.querySelector('p')).display === 'none' && getComputedStyle(pb.querySelector('.pban-mo')).display !== 'none', `banner trang con gọn (${pb.offsetHeight}px; chữ giới thiệu: ${getComputedStyle(pb.querySelector('p')).display}; nút: ${getComputedStyle(pb.querySelector('.pban-mo')).display}), phần giới thiệu sau nút “Giới thiệu”`);
+      pb.querySelector('.pban-mo').click(); await W(150); ok(getComputedStyle(pb.querySelector('p')).display === 'block', 'bấm “Giới thiệu”: hiện đủ đoạn giới thiệu (không mất chữ)'); }
+    await go('ket-qua'); await W(300);
+    { const g = app.querySelector('#rows .row.gon'), st = g && g.dataset.stt; ok(g && g.querySelector('.c-tom').textContent.includes('Thấy') && !g.querySelector('.c-room').getClientRects().length, 'trang Kết quả: món đã kiểm thu gọn còn tóm tắt (phòng · tình trạng · số thấy)');
+      g.querySelector('[data-act="sua"]').click(); await W(200); let rw = app.querySelector(`.row[data-stt="${st}"]`);
+      ok(!rw.classList.contains('gon') && rw.querySelector('.c-room').getClientRects().length && document.activeElement === rw.querySelector('select[data-f="phong"]') && rw.querySelector('[data-act="sua"]').getAttribute('aria-expanded') === 'true', 'bấm “Sửa”: hiện lại đủ ô, con trỏ ở ô Phòng thực tế');
+      rw.querySelector('[data-act="sua"]').click(); await W(200); rw = app.querySelector(`.row[data-stt="${st}"]`); ok(rw.classList.contains('gon') && document.activeElement === rw.querySelector('[data-act="sua"]'), 'bấm “Thu gọn”: về dòng tóm tắt, con trỏ ở nút Sửa'); }
+    await go('dv-GD'); await W(300);
+    { const rc = app.querySelector('#rows .row.r-chua'), st = rc.dataset.stt; rc.querySelector('[data-act="du"]').click(); await W(300); const rw = app.querySelector(`.row[data-stt="${st}"]`);
+      ok(res(BY_STT[st]) === 'du' && !rw.classList.contains('gon') && rw.querySelector('select[data-f="cond"]').getClientRects().length, 'vừa bấm Đủ trên trang: dòng vẫn mở đủ ô để chỉnh tình trạng ngay (không phải bấm Sửa)'); }
+    await go('xac-minh'); await W(300);
+    { const hd = app.querySelector('details.xhd'), xg = app.querySelector('details.xg'); ok(hd && !hd.open && /4 bước/.test(hd.querySelector('summary').textContent) && (!xg || (!xg.open && (!xg.querySelector('.xg-thieu') || app.querySelectorAll('.xg-it small').length === app.querySelectorAll('.xg-it').length))),
+      'Tài sản thất lạc: hướng dẫn 4 bước và khung gửi đầu mối thu gọn sẵn; thiếu đầu mối báo một lần'); }
   };
 
   // Lưu chắc khi mạng chập chờn (người dùng chọn 27/11/2026: "Giữ bản của người kia, báo rõ"). Máy chủ giả NẰM TRONG TRANG (không gửi

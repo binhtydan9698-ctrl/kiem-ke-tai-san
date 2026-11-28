@@ -402,6 +402,21 @@ tham khảo Google Workspace — Audit and investigation, reporting rules — v�
   Dòng không có STT xuống cuối. Lựa chọn nhớ theo trang tới khi tải lại trang. **Điện thoại: ô Sắp xếp cùng dòng với ô tìm** (người dùng
   chọn khi gặp xung đột: dòng riêng đẩy tài sản đầu tiên ở trang phòng xuống dưới màn hình đầu). Giữ bằng thử giao diện `sap-xep`,
   `nang-cap-dt` (+ `anh`, `tai-san-moi`, `dang-nhap` cho trang cần đăng nhập).
+- **Rà gọn giao diện** (người dùng chọn cả 7 gợi ý 28/11/2026, dặn "làm mà không giảm đi tính năng, ngược lại còn tiện lợi và gọn gàng hơn";
+  căn cứ: ui-ux-pro-max — mỗi màn một nút chính, ưu tiên nội dung chính trên điện thoại, mở dần phần phụ):
+  - **Bảng tổng quan**: bỏ khối 6 ảnh "Bắt đầu kiểm kê" (trùng menu, 2 nút chính, nút "Xem →"); số liệu của khối đó (phòng xong, sheet hoàn tất /
+    đang kiểm / chưa kiểm, món thất lạc chờ xác minh) hiện dưới 2 nút chính; ảnh lớn đầu trang thấp lại; "Tiến độ theo tòa nhà" ngay sau Số liệu.
+  - **Trang chủ**: 4 thẻ gọn kèm số liệu sống (% đã kiểm, thất lạc chờ xác minh · tài sản có mã QR, mã bị chặn in · thao tác hôm nay, cảnh báo
+    chưa xem (quản trị) · sheet có đầu mối, tài sản có ảnh, tài sản mới chờ vào sổ), bấm cả thẻ để vào.
+  - **Banner các trang con** (máy tính giống điện thoại): một dải thấp có tiêu đề, phần giới thiệu sau nút "Giới thiệu".
+  - **Dòng tài sản**: món ĐÃ KIỂM thu gọn còn 1 dòng tóm tắt (phòng · tình trạng · số thấy) + nút **Sửa** (mở lại đủ ô) / **Thu gọn**; món chưa kiểm,
+    món vừa bấm trên trang (Đủ, Không thấy, −/+) và trang một tài sản luôn đủ ô. Ô **Phòng ban** chuyển vào "Chi tiết, phòng ban, ghi chú" (ít khi
+    đổi; dòng vẫn có nhãn "Từ …" khi đã đổi). Điện thoại: một món đã kiểm từ ~400px còn ~220px.
+  - **Kiểm theo phòng ban**: bấm bất kỳ đâu trên thẻ để mở sheet (bỏ 21 nút cam "Kiểm theo sheet"); "Xem các phòng" thành link, "Đủ tất cả" giữ nguyên.
+  - **Tài sản thất lạc**: hướng dẫn 4 bước và khung "Gửi danh sách cho đầu mối" thu gọn sẵn (mở thì nhớ tới khi rời trang); phòng ban chưa có
+    đầu mối báo một lần ở đầu khung thay vì lặp từng dòng.
+  - **Trang phòng trên điện thoại**: "In tem mã QR" và "Đơn vị có tài sản ở đây" gom vào một dòng "Thêm" thu gọn → tài sản đầu tiên lên màn hình đầu.
+  Giữ bằng thử giao diện `nang-cap-pc`, `nang-cap-dt`, `dau-trang`, `phong-ban` (+ `tro-nang`, `tro-nang-dt`).
 - **Tìm theo STT** (người dùng yêu cầu 16/11/2026) ở mọi ô tìm tài sản: "142" → tài sản STT 142 đứng đầu; "STT 142" / "#142" → chỉ
   đúng STT đó; ô tìm nhanh ở Bảng tổng quan gõ STT + Enter mở thẳng tài sản.
 - **Nâng cấp giao diện** (người dùng chọn cả 4, 17/11/2026): chữ nhỏ nhất 13px; điện thoại: nút / ô bấm cao ≥ 44px, việc kiểm lên
